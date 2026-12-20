@@ -1,0 +1,102 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+Rebuilt 20 of 181
+Rebuilt 40 of 181
+Rebuilt 60 of 181
+Rebuilt 80 of 181
+Rebuilt 100 of 181
+Rebuilt 120 of 181
+Rebuilt 140 of 181
+Rebuilt 160 of 181
+Rebuilt 180 of 181
+def Fan.FanCopy : {V : Type} → (V → V → Prop) → Finset V → ℕ → Prop :=
+fun {V} E s k =>
+  ∃ x ∈ s,
+    ∃ a b,
+      Function.Injective a ∧
+        Function.Injective b ∧
+          (∀ (i j : Fin k), a i ≠ b j) ∧
+            ∀ (i : Fin k), a i ∈ s ∧ b i ∈ s ∧ x ≠ a i ∧ x ≠ b i ∧ E x (a i) ∧ E x (b i) ∧ E (a i) (b i)
+def Fan.Has : {V : Type} → [DecidableEq V] → (V → V → Prop) → Finset V → ℕ → Prop :=
+fun {V} [DecidableEq V] E s k => ∃ x ∈ s, Mat E (nb E s x) k
+def Fan.Forces : ℕ → ℕ → ℕ → Prop :=
+fun v m k => ∀ (E : Fin v → Fin v → Prop), Sym E → Irr E → Has E univ m ∨ Has (co E) univ k
+def Fan.Exact : ℕ → ℕ → ℕ → Prop :=
+fun m k v => Forces v m k ∧ ∀ w < v, ¬Forces w m k
+def Fan.GoodnessConjecture : Prop :=
+∀ (m n : ℕ), 4 ≤ m → m ≤ n → (Exact m n (4 * n + 1) ↔ m * (m - 1) ≤ 2 * n)
+Fan.four_six_explicit (E : Fin 25 → Fin 25 → Prop) (hs : Sym E) (hi : Irr E) : FanCopy E univ 4 ∨ FanCopy (co E) univ 6
+'Fan.four_six_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fan.four_six_lower (v : ℕ) (h : v < 25) : ¬Forces v 4 6
+Fan.four_six_on {V : Type} [DecidableEq V] {E : V → V → Prop} {s : Finset V} (hs : Sym E) (hi : Irr E)
+  (size : #s = 25) : Has E s 4 ∨ Has (co E) s 6
+Fan.four_six_upper : Forces 25 4 6
+Fan.four_six : Exact 4 6 25
+Fan.fan_goodness : GoodnessConjecture
+Fan.sharp_threshold {m n : ℕ} (hm : 4 ≤ m) (hn : m ≤ n) : Exact m n (4 * n + 1) ↔ m * (m - 1) / 2 ≤ n
+Fan.exact_start_four {m : ℕ} (hm : 4 ≤ m) : Exact m (m * (m - 1) / 2) (4 * (m * (m - 1) / 2) + 1)
+'Fan.four_six_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.four_six_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.four_six_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.four_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.fan_goodness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fan.exact_start_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'WindmillAudit.standard_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.least_order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def WindmillAudit.windmill : (k : ℕ) → SimpleGraph (Vertex k) :=
+fun k => { Adj := edges, symm := ⋯, loopless := ⋯ }
+def WindmillAudit.edges : {k : ℕ} → Vertex k → Vertex k → Prop :=
+fun {k} x x_1 =>
+  match x, x_1 with
+  | none, none => False
+  | none, some val => True
+  | some val, none => True
+  | some (i, a), some (j, b) => i = j ∧ a ≠ b
+def WindmillAudit.AtOrder : ℕ → ℕ → ℕ → Prop :=
+fun m n N => ∀ (G : SimpleGraph (Fin N)), (windmill m).IsContained G ∨ (windmill n).IsContained Gᶜ
+def WindmillAudit.RamseyEq : ℕ → ℕ → ℕ → Prop :=
+fun m n N => IsLeast {v | AtOrder m n v} N
+def WindmillAudit.GoodTail : ℕ → Set ℕ :=
+fun m => {b | ∀ (n : ℕ), b ≤ n → RamseyEq m n (4 * n + 1)}
+WindmillAudit.textbook_statement :
+  IsLeast {N | ∀ (G : SimpleGraph (Fin N)), (windmill 6).IsContained G ∨ (windmill 4).IsContained Gᶜ} 25
+WindmillAudit.sharp_standard (m n : ℕ) (hm : 4 ≤ m) (hn : m ≤ n) : RamseyEq n m (4 * n + 1) ↔ m.choose 2 ≤ n
+WindmillAudit.remark_range (m n : ℕ) (hm : 4 ≤ m) (hn : m.choose 2 ≤ n) : RamseyEq n m (4 * n + 1)
+WindmillAudit.threshold_is_least (m : ℕ) (hm : 4 ≤ m) : IsLeast (GoodTail m) (m.choose 2)
+WindmillAudit.three_large (n : ℕ) (hn : 6 ≤ n) : RamseyEq n 3 (4 * n + 1)
+'WindmillAudit.graph_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.all_graphs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.least_order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.swap_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.textbook_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.four_six_standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.sharp_standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.remark_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.threshold_is_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.three_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.Exception.not_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.Exception.full_extension_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+WindmillAudit.four_six_all :
+  IsLeast
+    {N |
+      ∀ (V : Type) [inst : Fintype V],
+        Fintype.card V = N → ∀ (G : SimpleGraph V), (windmill 4).IsContained G ∨ (windmill 6).IsContained Gᶜ}
+    25
+WindmillAudit.main (m n : ℕ) (hm : 4 ≤ m) (hn : m ≤ n) :
+  IsLeast
+      {N |
+        ∀ (V : Type) [inst : Fintype V],
+          Fintype.card V = N → ∀ (G : SimpleGraph V), (windmill n).IsContained G ∨ (windmill m).IsContained Gᶜ}
+      (4 * n + 1) ↔
+    m.choose 2 ≤ n
+WindmillAudit.Exception.full_extension_false : ¬∀ (m n : ℕ), 3 ≤ m → m ≤ n → m.choose 2 ≤ n → RamseyEq n m (4 * n + 1)
+'WindmillAudit.relabel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.four_six_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.Exception.not_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WindmillAudit.Exception.full_extension_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+181 modules compiled. Replaying in a fresh Lean kernel environment.
+replaying UniversalAudit with --fresh
+PASS. Independent specification, two-way bridge, main theorem and boundary test verified.
