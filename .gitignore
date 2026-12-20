@@ -1,0 +1,15 @@
+.lake/
+*.olean*
+*.ilean
+*.trace
+__pycache__/
+*.pyc
+*.aux
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.log
+*.toc
+.DS_Store

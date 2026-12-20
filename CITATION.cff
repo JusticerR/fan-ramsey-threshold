@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite Jieming Xing and include the release or commit used."
+type: software
+title: "The sharp Ramsey goodness threshold for pairs of fans"
+authors:
+  - family-names: Xing
+    given-names: Jieming
+    affiliation: "School of Computer Engineering and Science, Shanghai University"
+version: "1.0.0"
+date-released: 2026-12-21
+repository-code: "https://github.com/JusticerR/fan-ramsey-threshold"
+url: "https://github.com/JusticerR/fan-ramsey-threshold/releases/tag/v1.0.0"
+abstract: "A Lean 4 proof of the sharp Ramsey goodness threshold for two fans, including the exact value R(F_4,F_6)=25."
+keywords:
+  - Ramsey theory
+  - graph theory
+  - fan graphs
+  - Lean 4
