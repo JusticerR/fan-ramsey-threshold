@@ -1,0 +1,1949 @@
+% Compile with XeLaTeX until the references settle. The references are included below.
+\documentclass[preprint,11pt]{elsarticle}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\usepackage{lmodern}\fi
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\ifPDFTeX\else
+  \usepackage{unicode-math}
+  \setmathfont[BoldFont=latinmodern-math.otf]{latinmodern-math.otf}
+\fi
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp Ramsey goodness threshold for pairs of fans},
+ pdfauthor={Jieming Xing},pdfsubject={Graph Ramsey theory},
+ pdfkeywords={Ramsey goodness, fan, matching, Lean}}
+\keywordtitlesep{\enspace}
+\journal{European Journal of Combinatorics}
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.8em}
+\begin{document}
+\ifPDFTeX\else
+  \renewcommand{\setminus}{\mathbin{\backslash}}
+\fi
+\begin{frontmatter}
+\title{The sharp Ramsey goodness threshold for pairs of fans}
+\author[a]{Jieming Xing\corref{cor}}
+\ead{lianathens@qq.com}
+\cortext[cor]{Corresponding author. Preprint, 21 December 2026.}
+\affiliation[a]{organization={School of Computer Engineering and Science, Shanghai University},
+ addressline={99 Shangda Road},city={Shanghai},postcode={200444},country={China}}
+
+\begin{abstract}
+Let \(F_s=K_1+sK_2\) be the fan consisting of \(s\) triangles
+sharing a single vertex and otherwise disjoint. We prove that, for
+all integers \(4\le m\le n\), the Ramsey number \(R(F_m,F_n)\)
+equals \(4n+1\) if and only if \(n\ge\binom m2\).
+This determines the exact threshold asked for by Zhang, Broersma and
+Chen in 2015 throughout the range \(m\ge4\).
+For \(m\ge5\), we extract a bipartite graph from red neighbourhoods
+with small matching number. We rule out a five-cycle by counting
+edges in intersecting neighbourhoods, and exclude the resulting
+partition by weighting blue edges according to the degrees of their
+endpoints. For \(m=4\), a separate argument using sparse sets and
+blue cliques includes the boundary value \(R(F_4,F_6)=25\).
+We give a combinatorial proof and a separate Lean formalization of
+the theorem.
+\end{abstract}
+
+\begin{keyword}
+Ramsey number \sep Ramsey goodness \sep Fan \sep Matching
+\end{keyword}
+\end{frontmatter}
+
+\section{The threshold for a pair of fans}\label{intro:section}
+
+For finite simple graphs \(G,H\), let \(R(G,H)\) be the least \(N\)
+such that every red--blue colouring of the edges of \(K_N\)
+contains a red copy of \(G\) or a blue copy of \(H\). A copy is an
+ordinary subgraph, so extra edges are allowed. The fan
+\(F_s=K_1+sK_2\) is the join of one vertex and a matching of size
+\(s\). Its \(s\) triangles share their centre and are otherwise
+vertex-disjoint. Our aim is to determine exactly when two fans
+attain the natural Ramsey lower bound.
+
+\begin{theorem}\label{intro:main}
+For all integers \(4\le m\le n\),
+\[
+             R(F_m,F_n)=4n+1
+             \quad\Longleftrightarrow\quad n\ge\binom m2 .
+\]
+\end{theorem}
+
+In particular, the least integer \(b\ge m\) for which equality holds
+at every \(n\ge b\) is \(\binom m2\). At the threshold the first
+four values are
+\[
+ R(F_4,F_6)=25,\quad R(F_5,F_{10})=41,\quad
+ R(F_6,F_{15})=61,\quad R(F_7,F_{21})=85.
+\]
+
+\subsection{The question of Zhang, Broersma and Chen}
+
+In the terminology of Burr \cite{burr}, a connected graph \(G\) of
+order at least \(\sigma(H)\) is \(H\)-good if
+\[
+ R(G,H)=(|V(G)|-1)(\chi(H)-1)+\sigma(H),
+\]
+where \(\sigma(H)\) is the smallest size of a colour class in a
+proper \(\chi(H)\)-colouring of \(H\), minimised over all such
+colourings. Since \(\chi(F_m)=3\) and \(\sigma(F_m)=1\), the question
+here is precisely when \(F_n\) is \(F_m\)-good.
+
+Lin and Li \cite{linli} proved that \(F_n\) is \(F_2\)-good for
+\(n\ge2\). Lin, Li and Dong \cite{lld} obtained \(F_m\)-goodness
+of \(F_n\) for each fixed \(m\) and all sufficiently large \(n\).
+Zhang, Broersma and Chen \cite[Theorem~1.5]{zbc} gave the explicit
+sufficient condition
+\[
+             n\ge\max\{m^2-m/2,\,11m/2-4\}.
+\]
+On the same page they gave a construction showing that
+\(m\le n<\binom m2\) is impossible for goodness. They asked in
+\cite[Remark~1.6]{zbc} whether equality always holds from
+\(\binom m2\) onwards. Theorem~\ref{intro:main} answers this
+question affirmatively for every \(m\ge4\), the entire range in
+which the obstruction interval is nonempty.
+
+The restriction on \(m\) matters. Zhao and Wei
+\cite[Theorem~1.3]{zw} proved \(R(F_3,F_3)=14\), whereas the
+displayed equivalence at \(m=n=3\) would give \(13\).
+For the next pair, Jiang and Shao \cite[Theorem~6.1]{js} obtained
+\(R(F_3,F_4)=17\) by a gluing computation. The diagonal problem
+has a different scale of excess over the goodness bound. Mi and
+Wang \cite[Theorem~1.5]{mw} proved \(R(F_n,F_n)=(3+\sqrt3+o(1))n\).
+Here we locate the transition to exact equality as the larger fan grows.
+
+\subsection{The two lower bounds}
+
+For completeness we give the constructions, using red for the
+smaller fan. On \(4n\) vertices take two blue cliques of order
+\(2n\) with all edges between them red. The red graph is bipartite
+and the blue components are too small for \(F_n\). Thus
+\(R(F_m,F_n)\ge4n+1\).
+
+Suppose now that \(m\le n<\binom m2\).
+We give the star-forest obstruction of Zhang, Broersma and Chen
+\cite[p.~20]{zbc}. Split \(4n+1\) vertices into \(X,Y\) of orders
+\(2n\) and \(2n+1\), respectively. Make \(X\) a blue clique and
+all cross-edges red. In \(Y\) let the red graph be a disjoint union
+of \(m-1\) stars, each of order between \(2\) and \(m\). This is
+possible since
+\[
+               2(m-1)\le2n+1\le m(m-1).
+\]
+Start each star with two vertices and distribute the remaining
+vertices as leaves up to the given capacity. All remaining edges
+are blue. The internal red degree in \(Y\) is at least one, so
+every vertex has blue degree at most \(2n-1\). A red centre in
+\(X\) sees a graph of matching number \(m-1\). For a red centre
+in \(Y\), every edge in its red neighbourhood uses one of its at
+most \(m-1\) red neighbours in \(Y\), since \(X\) is a blue clique.
+Neither fan occurs. This gives the strict bound \(R(F_m,F_n)\ge4n+2\).
+
+\subsection{Structure of the upper bound}
+
+The obstruction explains the scale \(\binom m2\). A red graph on
+\(2n+1\) vertices of maximum degree \(m-1\) and with no isolated
+vertices can have matching number \(m-1\) just below the threshold.
+At the threshold, Lemma~\ref{gen:match} forces \(m\) disjoint edges
+in every such set arising in a counterexample. The problem is to
+find the set and to turn its matching into a fan.
+
+For \(m\ge5\), we remove a controlled set of vertices from each red
+neighbourhood and use what remains to define an auxiliary graph.
+Common-neighbour counts separate the two ends of each auxiliary
+edge. An edge count in intersections of neighbourhoods then rules
+out a five-cycle, the last obstruction to bipartiteness. Across the
+resulting partition, the endpoints of a red matching must send
+blue edges to every potential red centre. A deficiency in Hall's
+condition forces the same edges to carry too much weight.
+Sections~\ref{gen:section} and~\ref{small:section} develop this argument.
+
+For \(m=4\) the minimum-degree estimates are tighter. We first
+exclude large sets of maximum red degree three. For \(n\ge7\) this
+already puts strong restrictions on a red neighbourhood. When
+\(n=6\) we instead force a blue clique of order eight and use the
+two possible ranges of red degree into that clique to finish the proof.
+None of the cases requires a computer search.
+
+\section{Matchings, neighbourhoods and cuts}\label{gen:section}
+
+Assume that \(4\le m\le n\) and \(2n\ge m(m-1)\).
+Throughout the proof of the upper bound, \(R\) and \(B\) are the red
+and blue spanning graphs of a colouring on a vertex set \(V\) of order
+\(N=4n+1\). We suppose that \(R\) contains no \(F_m\) and \(B\)
+contains no \(F_n\). For \(G\in\{R,B\}\) let
+\(N_G(x,S)=N_G(x)\cap S\), \(d_G(x,S)=|N_G(x,S)|\).
+We write \(\delta=\delta(R)\), and use \(e(G)\) and \(\nu(G)\)
+for the numbers of edges in \(G\) and in a maximum matching of \(G\),
+respectively. Our starting point is the equivalence
+\begin{equation}\label{gen:fan}
+ x\text{ is the centre of an }F_s\text{ in }G
+ \quad\Longleftrightarrow\quad \nu(G[N_G(x)])\ge s .
+\end{equation}
+The matching supplies the \(s\) edges opposite the centre.
+
+We use Hall's theorem, K\H{o}nig's bipartite matching theorem, Dirac's
+theorem and the Tutte--Berge formula in their standard forms
+\cite{diestel,berge}. In particular, a graph of even order \(2s\)
+and minimum degree at least \(s\) has a perfect matching. For
+\(s\ge2\) take alternate edges on a Hamilton cycle, and for \(s=1\)
+take the unique edge. For later use, a bipartite graph with parts \(P,Q\) has a matching
+covering all but at most \(b\) vertices of \(P\) if and only if every
+\(U\subseteq P\) has at least \(|U|-b\) neighbours in \(Q\).
+This follows by adjoining \(b\) new vertices to \(Q\), each adjacent
+to all of \(P\), and applying Hall's theorem.
+
+We use the following form of Tutte--Berge.
+For any graph \(G\) there is a set \(A\subseteq V(G)\) such that
+\begin{equation}\label{gen:berge}
+ \nu(G)=|A|+\sum_{C}\left\lfloor |C|/2\right\rfloor ,
+\end{equation}
+where the sum runs over the components of \(G-A\).
+Equivalently the number of odd components of \(G-A\) is
+\(|V(G)|+|A|-2\nu(G)\).
+
+\subsection{Sparse sets and blue cliques}
+
+\begin{lemma}\label{gen:match}
+If \(|Y|=2n+t\), \(t\ge1\), and \(\Delta(R[Y])\le m-1\), then
+\[
+ t\le\delta(R[Y])\le m-1,\qquad
+ k=\nu(R[Y])\ge\frac{t(2n+t)}{m-2+2t},\qquad k\ge m.
+\]
+\end{lemma}
+\begin{proof}
+A vertex of red degree less than \(t\) in \(Y\) has \(2n\) blue
+neighbours there inducing a blue graph of minimum degree at least
+\(2n-m\ge n\). A blue perfect matching is forbidden by \eqref{gen:fan}.
+Now take a maximum red matching in \(Y\). The \(2n+t-2k\)
+unmatched vertices form a blue clique. Each matched edge sends at
+most \(m-2\) red edges to them. If both ends have unmatched red
+neighbours, they can only have the same single such neighbour, since
+two distinct ones would enlarge the matching. This gives at most
+\(2\le m-2\) edges. If only one end has such neighbours, the degree
+bound suffices. Thus \(t(2n+t-2k)\le(m-2)k\). As
+\(m-2+2t\le mt\), the resulting lower bound on \(k\) is at least
+\((2n+t)/m>m-1\).
+\end{proof}
+
+\begin{lemma}\label{gen:clique}
+Suppose \(X\) is a blue clique of order \(2n-\ell\), where
+\(0\le\ell<n\) and \(2n-\ell>2(m+\ell)\).
+Then \(R[V\setminus X]\) has no matching of size \(m+\ell\).
+\end{lemma}
+\begin{proof}
+Let \(T\) be the endpoints of such a matching. Every \(x\in X\)
+has at least \(\ell+1\) blue neighbours in \(T\), since otherwise
+at least \(m\) matching edges lie in its red neighbourhood.
+Choose \(\ell+1\) of these blue neighbours. They cannot be matched
+in blue into \(X\setminus\{x\}\), since the \(2(n-\ell-1)\)
+remaining clique vertices would pair off to complete a fan at \(x\).
+By Hall's theorem some \(s\ge1\) of the chosen vertices have
+altogether at most \(s-1\) blue neighbours in \(X\setminus\{x\}\).
+Consequently each of these \(s\) vertices \(y\) has
+\(1\le d_B(y,X)\le s\).
+
+Give a blue edge \(yx\) from \(y\in T\) to \(x\in X\) weight
+\(1/d_B(y,X)\). The preceding argument gives at least one unit of
+weight at each \(x\), whereas each \(y\) sends at most one unit.
+Thus \(2n-\ell\le |T|=2(m+\ell)\), a contradiction.
+\end{proof}
+
+\subsection{Removing vertices from red neighbourhoods}
+
+\begin{lemma}\label{gen:cores}
+For each \(x\) one can choose a set \(A_x\subseteq N_R(x)\) such that,
+on putting \(a_x=|A_x|\), \(k_x=m-1-a_x\) and
+\(R_x=N_R(x)\setminus A_x\), we have
+\[
+ 0\le a_x\le m-1,\qquad |R_x|\ge\delta-m+1+k_x,\qquad
+ \sum_{C}\left\lfloor |C|/2\right\rfloor
+ \le k_x .
+\]
+Here \(C\) runs over the components of \(R[R_x]\).
+Join \(x\) and \(y\) in a graph \(J\) if \(y\in R_x\) or \(x\in R_y\).
+If \(3\delta-N\ge4m-2\), then
+\[
+ \Delta(R[R_x])\le m-1,\qquad e(R[R_x])\le m k_x,\qquad
+ xy\in E(J)\ \Longrightarrow\ R_x\cap R_y=\varnothing .
+\]
+\end{lemma}
+\begin{proof}
+For the choice of \(A_x\), apply \eqref{gen:berge} to the red graph
+on \(N_R(x)\), whose matching number is at most \(m-1\).
+Each component of \(R[R_x]\) has order at most \(2k_x+1\).
+Write \(c(u,v)=|N_R(u)\cap N_R(v)|\).
+If \(v\in R_u\), all common red neighbours of \(u,v\) are in \(A_u\)
+or in the component of \(v\) in \(R[R_u]\). Hence
+\(c(u,v)\le a_u+2k_u\le2m-2\) on every edge of \(J\).
+
+Now let \(yz\) be a red edge in a component \(C\) of
+\(R[R_x]\). Both red neighbourhoods avoid \(R_x\setminus C\), so
+\[
+ c(y,z)\ge 2\delta-N+|R_x|-|C|
+ \ge3\delta-N-(2m-1)+a_x\ge2m-1.
+\]
+Therefore \(yz\notin E(J)\), so \(z\in A_y\) and \(y\in A_z\).
+This gives the maximum degree bound. A component of order \(p\)
+has at most \(p\min\{p-1,m-1\}/2\le m\lfloor p/2\rfloor\) edges.
+Summing proves the edge bound. Finally, if \(y\in R_x\) and
+\(z\in R_x\cap R_y\), then \(yz\) is an edge of \(J\) internal to
+\(R_x\), a contradiction.
+\end{proof}
+
+\subsection{Excluding an unbalanced partition}
+
+The next lemma allows the two parts to have arbitrary sizes.
+When the larger part has at least \(2n+3\) vertices, directly counting
+edges from a matching suffices. For the two smaller surpluses we
+use the weights from Lemma~\ref{gen:clique} with a correction for
+the red neighbours of the prospective centre.
+
+\begin{lemma}\label{gen:cut}
+Suppose \(m\ge5\) and \(\delta\ge 2n+3-m\). There is no
+partition of \(V\) into two parts satisfying either of the following
+conditions.
+\begin{enumerate}
+\item Both parts induce red graphs of maximum degree at most \(m-1\).
+\item Each vertex has at least \(2n+5-2m\) red neighbours in the other part.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Denote the parts by \(Y,Z\), with
+\(y=|Y|=2n+t\), \(z=|Z|=2n+1-t\), \(t\ge1\).
+First suppose the second condition holds, and write \(L=2n+5-2m\).
+Any two vertices in \(Y\) have at least \(2L-z\ge 2n+10-4m\ge m\)
+common red neighbours in \(Z\). A centre with \(m\) red neighbours in
+\(Y\) could match them greedily to distinct common neighbours in \(Z\).
+Thus \(\Delta(R[Y])\le m-1\). By Lemma~\ref{gen:match},
+\(t\le m-1\), so \(2L-y\ge2n+11-5m\ge m\).
+The same argument in \(Z\) gives the first condition.
+
+We now assume the first condition. Again \(1\le t\le m-1\).
+Each vertex of \(Y\) has at least \(2n+4-2m\) red neighbours in
+\(Z\), hence at most
+\[
+ C=2m-3-t
+\]
+blue neighbours there. Let \(k=\nu(R[Y])\). Every vertex of \(Z\)
+has at least \(k-m+1\) blue neighbours among the endpoints of a
+fixed maximum matching, or else \(m\) edges of the matching give a
+red fan. Counting blue incidences gives
+\begin{equation}\label{gen:raw}
+  z(k-m+1)\le 2kC,\qquad 1\le\frac{m-1}{k}+\frac{2C}{z}.
+\end{equation}
+If \(t\ge3\), Lemma~\ref{gen:match} bounds the first fraction
+and the ratio \(C/z\) decreases with \(t\). Consequently
+\[
+ \frac{m-1}{k}+\frac{2C}{z}
+ \le \frac{(m-1)(m+4)}{3(m(m-1)+3)}
+     +\frac{4m-12}{m(m-1)-2}
+ \le \frac{12}{23}+\frac49<1 .
+\]
+The last two bounds follow on clearing denominators from
+\((m-5)(13m-40)\ge0\) and \((m-5)^2\ge0\), respectively.
+This contradicts \eqref{gen:raw}.
+
+It remains to consider \(t=1,2\).
+Take \(r=m+t-1\) disjoint red edges in \(Y\), except that we take
+\(r=7\) for \((m,t)=(5,2)\). These choices are possible by
+Lemma~\ref{gen:match}. For \(t=2\) it gives
+\(k\ge 2(m(m-1)+2)/(m+2)>m\), and for \(m=5\) this is at least \(44/7\).
+Let \(T\) be the \(2r\) endpoints.
+
+Fix \(x\in Z\), and put \(d=d_R(x,Z)\), \(q=d_B(x,T)\).
+We claim that
+\begin{equation}\label{gen:q}
+ q\ge r-m+1+d .
+\end{equation}
+Otherwise \(m-d\) of the chosen edges lie in \(N_R(x,Y)\).
+Each \(w\in N_R(x,Z)\) has at least
+\[
+ (2n+3-m-d)+(2n+4-2m)-y
+ =2n+7-3m-t-d\ge 2m-d
+\]
+common red neighbours with \(x\) in \(Y\).
+Avoiding the \(2(m-d)\) endpoints still leaves at least \(d\)
+choices for each \(w\). Greedily matching the \(d\) vertices
+finishes a red fan, proving \eqref{gen:q}.
+
+Give each blue edge \(ux\) from \(u\in T\) to \(x\in Z\) weight
+\(1/d_B(u,Z)\). Let \(W(x)\) be the weight received at \(x\), so
+\(\sum_{x\in Z} W(x)\le 2r\). We prove \(W(x)>2r/z\).
+
+First, if \((m,t)=(5,2)\) and \(d\ge1\), then
+\(W(x)\ge q/C\ge4/5>14/19\ge 2r/z\).
+In every remaining case put \(h=t+d\). We have \(q\ge h\) and
+\(n-h\ge m\). For the latter inequality use \(n\ge m(m-1)/2\)
+and \(h\le m+1\) if \(m\ge6\), and \(h\le5\) if \(m=5\).
+Choose \(h\) blue neighbours of \(x\) in \(T\). They cannot be
+matched in blue into the \(2n-h\) vertices of \(N_B(x,Z)\).
+Such a matching would leave \(2(n-h)\) vertices of blue minimum
+degree at least \(2(n-h)-m\ge n-h\), completing a blue fan.
+Thus some \(s\) of the chosen vertices, \(1\le s\le h\), have
+at most \(s-1\) blue neighbours in that set, by Hall's theorem.
+Each has at most \(s+d\) blue neighbours in \(Z\), including \(x\).
+Hence
+\begin{equation}\label{gen:weight}
+ W(x)\ge\frac{s}{s+d}+\frac{h-s}{C}
+ \ge\min\left\{\frac1{d+1}+\frac{h-1}{C},\frac{h}{h+d}\right\}.
+\end{equation}
+The last step uses concavity in \(s\). If \((m,t)=(5,2)\) and
+\(d=0\), this gives \(W(x)\ge1>14/19\).
+Otherwise the second term is strictly larger than \(1/2\), and
+the first satisfies
+\[
+ \frac1{d+1}+\frac{h-1}{C}
+ \ge \frac{2}{\sqrt C}-\frac1C
+ \ge \frac{3}{2\sqrt C}\ge\frac3m,
+\]
+since \(4\le C\le 2m-4\le m^2/4\).
+For \(m=5,t=1\) we have \(2r/z\le1/2<3/m\).
+For \(m\ge6\),
+\[
+ \frac{2r}{z}\le\frac{2(m+1)}{m(m-1)-1}<\frac3m\le\frac12.
+\]
+Thus the required strict inequality holds in every case. Its sum
+over \(Z\) contradicts the total weight bound.
+\end{proof}
+
+\section{The upper bound for fans with at least five blades}
+\label{small:section}
+
+Throughout this section let \(m\ge 5\), \(2n\ge m(m-1)\) and \(N=4n+1\).
+Suppose that the edges of \(K_N\) are coloured with no red \(F_m\)
+and no blue \(F_n\). Write \(V\) for the vertex set, \(N_R(x)=N_R(x,V)\)
+and \(\delta=\delta(R)\). In particular \(n\ge 2m\).
+We first show that \(\delta\ge 2n+4-m\).
+This will allow the neighbourhoods from Lemma~\ref{gen:cores}
+to give a bipartition. We treat the one exceptional order in that lemma
+by examining two intersecting neighbourhoods.
+
+\subsection{Large blue cliques from small red degrees}
+
+\begin{lemma}\label{small:clique}
+For \(j\in\{1,2,3\}\), if \(\delta\le 2n+j-m\), then \(B\)
+contains a clique of order \(2n+2-2j\).
+\end{lemma}
+
+\begin{proof}
+Choose a vertex \(x\) of red degree \(\delta\) and take a set
+\(D\subseteq N_B(x)\) of order \(2n+m-j\).
+As \(\nu(B[D])\le n-1\), the Tutte--Berge formula gives a set
+\(S\subseteq D\), of order \(s\), such that \(B[D\setminus S]\)
+has at least \(m+2-j+s\) odd components. Thus \(s\le n-1\) and
+\[
+ r=|D\setminus S|\ge n+m+1-j\ge 3m-2.
+\]
+All edges between different components are red.
+
+A largest component, with vertex set \(U\), has order at least \(m\).
+Indeed, otherwise delete a smallest component.
+There remain at least \(r(m-2)/(m-1)>2m-1\) vertices since there were
+at least \(m-1\) components. The red graph on the remaining vertices
+has minimum degree at least half its order, as each component has
+at most \(m-1\) vertices. Dirac's theorem gives a red matching of
+size \(m\), which forms a fan with any vertex of the deleted component.
+
+Put \(W=(D\setminus S)\setminus U\) and \(w=|W|\).
+There are at least \(m+1-j+s\) odd components in \(W\).
+One must be a singleton. Otherwise, choosing a centre in one such
+component leaves at least \(3(m-3)\ge m\) vertices in other
+components of \(W\), which can be matched in red to \(U\).
+Fix a singleton \(u\). Matching from \(W\setminus\{u\}\) to \(U\)
+shows that \(w\le m\). Moreover
+\(\nu(R[U])\le m-w\). Indeed, a matching of size \(m-w+1\)
+in \(U\) would leave at least \(w-1\) free vertices there, since
+\(r\ge 2m+1\). Matching the other vertices of \(W\) to them
+would give a red \(F_m\) centred at \(u\).
+The vertices of \(U\) missed by a maximum red matching, together
+with \(x\), form a blue clique of order at least
+\[
+ 1+r-w-2(m-w)=1+2n-m-j-s+w\ge 2n+2-2j .
+\]
+\end{proof}
+
+\begin{lemma}\label{small:floor}
+We have \(\delta\ge 2n+2-m\).
+\end{lemma}
+
+\begin{proof}
+Otherwise Lemma~\ref{small:clique} gives a blue clique \(X\) of order \(2n\).
+Each vertex outside \(X\) has at most one blue neighbour in \(X\).
+Two such neighbours would give a blue fan centred at one of them,
+using the other and the outside vertex as a pair.
+Thus any two outside vertices have at least \(2n-2\ge m\) common
+red neighbours in \(X\). If an outside vertex had \(m\) outside
+red neighbours, we could match them greedily to distinct common
+neighbours in \(X\). Hence the \(2n+1\) vertices outside \(X\)
+induce a red graph of maximum degree at most \(m-1\).
+Lemma~\ref{gen:match} gives a red matching of size \(m\) there,
+contrary to Lemma~\ref{gen:clique} with \(\ell=0\).
+\end{proof}
+
+\subsection{The next two possible minimum degrees}
+
+Suppose for now that
+\[
+ \delta=2n+j-m,\qquad j\in\{2,3\},\qquad \ell=2j-2.
+\]
+By Lemma~\ref{small:clique} choose a blue clique \(X\) of order \(2n-\ell\).
+Partition \(T=V\setminus X\) as
+\[
+ L=\{v\in T\mid d_R(v,X)<m\},\qquad H=T\setminus L,\qquad t=|L|.
+\]
+We will use the following consequence of Hall's theorem.
+Whenever \(P,Q\) are disjoint subsets of the red neighbourhood of
+one vertex, there are sets \(A\subseteq P\), \(C\subseteq Q\)
+with no red edge between them and
+\begin{equation}\label{small:rectangle}
+ |A|+|C|\ge |P|+|Q|-m+1.
+\end{equation}
+Indeed the red bipartite graph between \(P\) and \(Q\) has matching
+number at most \(m-1\), so deleting a vertex cover of that size or less
+suffices.
+
+\begin{lemma}\label{small:split}
+We have \(\Delta(R[H])\le m-1\).
+Also \(t\le 2\) if \(j=2\) and \(t\le 5\) if \(j=3\).
+\end{lemma}
+
+\begin{proof}
+Each \(x\in X\) has at most \(\ell\) blue neighbours in \(L\).
+Otherwise \(\ell+1\) such neighbours can be matched in blue
+into \(X\setminus\{x\}\), as each has at least
+\(2n-\ell-m\ge\ell+1\) choices. The unused vertices of
+\(X\setminus\{x\}\) pair off to complete a blue fan at \(x\).
+Counting these blue edges gives
+\[
+ t(2n-\ell-m+1)\le \ell(2n-\ell).
+\]
+This gives the asserted bounds, since \(2n\ge m(m-1)\).
+
+For \(h\in H\), write \(p=d_R(h,X)\ge m\), \(q=d_R(h,T)\).
+If \(q\ge m\), apply \eqref{small:rectangle} to
+\(P=N_R(h,X)\) and \(Q=N_R(h,T)\), writing \(a=|A|\), \(c=|C|\).
+Both sets are nonempty. Each vertex of \(A\) has all its red
+neighbours in \(T\setminus C\), so
+\[
+ c\le |T|-\delta=m+j-1,\qquad
+ a\ge \delta-m+1-c\ge 2n-3m+2\ge\ell+2.
+\]
+If \(c\ge\ell+1\), we can centre a blue fan at any \(x\in A\),
+matching \(\ell+1\) vertices of \(C\) into \(A\setminus\{x\}\)
+and pairing the remaining vertices of \(X\setminus\{x\}\).
+Thus \(c\le\ell\) and
+\[
+ p\ge a\ge 2n-2m+3-j.
+\]
+The same bound on \(p\) holds when \(q<m\), by the minimum degree.
+Now each vertex of \(C\) has red degree into \(X\) at most
+\(2n-\ell-a\le 2m-j-1<2n-2m+3-j\).
+Consequently \(C\subseteq L\), and
+\(d_R(h,H)\le q-c\le m-1\) by \eqref{small:rectangle}.
+\end{proof}
+
+\begin{lemma}\label{small:first}
+The case \(j=2\) is impossible.
+\end{lemma}
+
+\begin{proof}
+Here \(|H|=2n+3-t\). If \(t\le 1\), every vertex of \(H\)
+has red degree at least two in \(H\), since otherwise at least
+\(2n\) of its blue neighbours in \(H\) have a blue perfect matching
+by Dirac's theorem. Indeed, on any \(2n\) such neighbours the minimum
+blue degree is at least \(2n-m\ge n\).
+
+Let \(k=\nu(R[H])\). For each edge of a maximum matching, at most
+\(m-2\) red edges join its ends to unmatched vertices. If both ends
+have unmatched neighbours, their only such neighbour must be the
+same, since otherwise the matching could be enlarged.
+If just one end has such neighbours the degree bound gives the claim.
+Unmatched vertices form a blue clique, so
+\[
+ 2(|H|-2k)\le (m-2)k,\qquad
+ (m+2)k\ge 4n+4>(m+2)(m+1).
+\]
+This gives \(k\ge m+2\), contradicting Lemma~\ref{gen:clique}
+since \(2n-2>2(m+2)\).
+
+It remains that \(t=2\). Let \(Z=X\cup L\), of order \(2n\).
+The red graph on \(Z\) has maximum degree at most \(m\), and at least
+\[
+ |X|-2(m-1)=2n-2m\ge 2m
+\]
+vertices in \(X\) are isolated in this graph.
+By Lemma~\ref{gen:match} take a red matching of size \(m\) in \(H\)
+and denote its endpoint set by \(P\).
+Each \(z\in Z\) has a blue neighbour in \(P\).
+If \(z\) is isolated in \(R[Z]\), its blue neighbour \(p\in P\)
+cannot be blue-adjacent to any other \(z'\in Z\).
+Otherwise the edge \(pz'\), followed by a blue perfect matching on
+\(Z\setminus\{z,z'\}\), gives a blue \(F_n\) at \(z\).
+This perfect matching exists by Dirac's theorem since
+\(2n-3-m\ge n-1\). Thus the isolated vertices in \(X\) alone
+require at least \(2m\) distinct members of \(P\), leaving none
+for \(L\), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{small:second}
+The case \(j=3\) is impossible.
+\end{lemma}
+
+\begin{proof}
+We claim that \(Z=X\cup L\) has \(\Delta(R[Z])\le m-1\).
+This will give a contradiction by Lemma~\ref{gen:cut}, applied to
+the partition into \(H,Z\), with the larger class first, using
+Lemma~\ref{small:split} and \(\delta=2n+3-m\).
+
+For every \(u\in Z\) we have
+\[
+ d_R(u,Z)\le
+ \begin{cases}
+ t &\text{if }u\in X,\\
+ m-2+t &\text{if }u\in L.
+ \end{cases}
+\]
+Suppose \(z\in Z\) has \(d_R(z,Z)\ge m\).
+It also has \(d_R(z,H)\ge\delta-(m-2+t)\ge m\).
+Apply \eqref{small:rectangle} with \(P=N_R(z,Z)\) and
+\(Q=N_R(z,H)\). Write \(a=|A|\) and \(c=|C|\).
+Then \(a,c>0\), \(a+c\ge 2n+4-2m\), and for every \(u\in A\),
+\begin{equation}\label{small:bound}
+ c\le |H|-\delta+d_R(u,Z)=m+2-t+d_R(u,Z).
+\end{equation}
+In particular \(c\le 2m\). If \(A\subseteq L\), then
+\(2n+4-2m\le 5+2m\). If \(A\) meets \(X\), then \(c\le m+2\)
+and \(a\le m-2+t\le m+3\), with the same conclusion.
+Thus \(2n\le4m+1\), forcing \((m,n)=(5,10)\).
+We now have
+\[
+ \delta=18,\qquad |X|=16,\qquad |T|=25,\qquad a+c\ge 14.
+\]
+
+First suppose that \(A\) meets \(X\).
+For \(v\in C\), Lemma~\ref{small:split} gives
+\(d_R(v,Z)\ge 18-4=14\), so \(a\le |Z|-14=t+2\le7\).
+Since \(c\le7\), we have \(a=c=7\) and \(t=5\).
+Every vertex of \(X\) has a red neighbour in \(L\), by the bound of
+four on its blue neighbours there in the proof of Lemma~\ref{small:split}.
+Each of the at least two vertices of \(A\cap X\) is red-adjacent to
+all five vertices of \(L\) by \eqref{small:bound}.
+Counting red edges between \(X\) and \(L\) gives at least
+\(2\cdot5+14=24\), while the definition of \(L\) gives at most \(20\).
+
+Hence \(A\subseteq L\). We have \(4\le a\le t\le5\) and \(c\ge14-a\).
+Every \(u\in A\) satisfies
+\[
+ d_R(u,Z)\ge c-7+t\ge 7,\qquad
+ d_R(u,L)\ge3,\qquad d_R(u,H)\ge18-8=10 .
+\]
+Each \(x\in X\) has at least 18 red neighbours in \(T\), so
+\(x\) and \(u\) have at least \(18+10-25=3\) common red neighbours
+in \(H\). We can therefore match any three vertices of \(N_R(u,X)\)
+to distinct vertices of \(N_R(u,H)\).
+
+If \(z\in X\), then \(t=5\) and \(z\) is red-adjacent to all of \(L\).
+As above each other vertex of \(X\) has at least one red neighbour
+in \(L\). This accounts for all \(5+15=20\) possible red edges
+between the sets, so every vertex of \(L\) has four red neighbours
+in \(X\). Fix \(u\in A\) and choose \(v\in A\cap N_R(u,L)\),
+possible since \(a\ge4\). The two vertices have a common red neighbour
+\(w\) in \(L\), as each has at least three red neighbours there.
+Take a third \(r\in N_R(u,L)\setminus\{v,w\}\).
+The edges \(vw,zr\) together with the three pairs from
+\(N_R(u,X)\setminus\{z\}\) into \(N_R(u,H)\) give a red fan at \(u\).
+
+If \(z\in L\), then \(A\subseteq L\setminus\{z\}\) forces \(t=5\),
+\(a=4\) and \(c=10\). Thus \(d_R(u,Z)=8\) for all \(u\in A\),
+so \(L\) is a red clique and \(d_R(u,X)=4\).
+Two disjoint red edges in \(L\setminus\{u\}\), together with three
+pairs from \(N_R(u,X)\) into \(N_R(u,H)\), give the same contradiction.
+\end{proof}
+
+\subsection{Red neighbourhoods at the higher minimum degree}
+
+By Lemmas~\ref{small:floor}, \ref{small:first} and \ref{small:second}
+we may now use
+\[
+ \delta\ge D=2n+4-m,\qquad \rho=D-m+1=2n+5-2m .
+\]
+Use the sets \(A_x,R_x\), the numbers \(a_x,k_x\), and the auxiliary
+graph \(J\) of Lemma~\ref{gen:cores}.
+In particular \(R_x=N_R(x)\setminus A_x\),
+\(k_x=m-1-a_x\), and \(|R_x|\ge\rho+k_x\).
+Write \(x\to y\) when \(y\in R_x\). An edge of \(J\) is present
+if at least one of its two orientations occurs.
+We need the conclusions
+\begin{equation}\label{small:disjoint}
+ xy\in E(J)\ \Longrightarrow\ R_x\cap R_y=\varnothing,
+ \qquad e(R[R_x])\le m k_x.
+\end{equation}
+Since \(3D-N=2n+11-3m\), the inequality \(3D-N\ge4m-2\)
+in Lemma~\ref{gen:cores} holds except when \((m,n)=(5,10)\).
+
+\begin{lemma}\label{small:exception}
+The conclusions \eqref{small:disjoint} hold also for \((m,n)=(5,10)\).
+\end{lemma}
+
+\begin{proof}
+Here \(N=41\) and \(\delta\ge19\).
+Write \(N_x=N_R(x)\) and \(c(x,y)=|N_x\cap N_y|\).
+Every component of \(R[R_x]\) has order at most
+\(2k_x+1=9-2a_x\), by the choice of \(A_x\).
+Consequently
+\begin{align}
+ x\to y&\;\Longrightarrow\; c(x,y)\le 8-a_x,\label{small:arc}\\
+ y,z\in R_x,\ yz\in E(R)&\;\Longrightarrow\;
+ |N_x\cap(N_y\cup N_z)|\le 9-a_x,\quad c(y,z)\ge 7+a_x.
+ \label{small:inside}
+\end{align}
+Indeed, in the second line the neighbours counted inside \(N_x\)
+lie in \(A_x\) or in the one component containing \(y,z\).
+The last bound follows by taking the union of \(N_x,N_y,N_z\),
+whose orders sum to at least 57.
+
+Suppose first that \(x\to y\), \(y\to x\), and \(c=c(x,y)\ge7\).
+Let \(W=R_x\cap R_y\), \(P=N_x\cap N_y\), and
+\(F=V\setminus(N_x\cup N_y)\). We have \(|W|\ge c-a_x-a_y>0\)
+by \eqref{small:arc}. For \(z\in W\), using \eqref{small:inside}
+first at \(y\) and then at \(x\), we get
+\[
+ d_R(z,P)=c+c(x,z)-|N_x\cap(N_y\cup N_z)|
+       \ge c-2+a_x+a_y.
+\]
+Thus \(d_R(z,W)\ge c-2\ge5\). Also
+\[
+ d_R(z,N_x\cup N_y)
+ =c(y,z)+|N_x\cap(N_y\cup N_z)|-c\le 8+9-c\le10 .
+\]
+Every vertex of \(W\) therefore has at least nine red neighbours
+in \(F\), where \(|F|\le41-38+c\le11\).
+Two vertices of \(W\) have at least seven common red neighbours
+in \(F\), as well as \(x,y\) outside \(F\).
+By \eqref{small:arc} all red neighbours of \(z\) in \(W\) must lie
+in \(A_z\), contradicting \(a_z\le4\).
+
+Now suppose just that \(x\to y\) and \(c(x,y)\ge7\).
+By the preceding paragraph \(x\in A_y\), so \(a_y\ge1\).
+Since \(a_x\le1\) and \(a_y\le4\), we can choose
+\(z\in R_x\cap R_y\).
+Then \(y\to z\) and \(c(y,z)\ge7\) by \eqref{small:inside}.
+Again \(y\in A_z\), so \(a_z\ge1\).
+The same count gives \(w\in R_y\cap R_z\).
+But \eqref{small:inside} at \(y\) gives \(c(z,w)\ge7+a_y\ge8\),
+whereas \(z\to w\) gives \(c(z,w)\le8-a_z\le7\).
+
+We have proved that every arc has at most six common red neighbours
+at its ends. Hence every red edge \(yz\) in \(R_x\) satisfies
+\(z\in A_y\) and \(y\in A_z\) by \eqref{small:inside}.
+In particular \(x\to y\) implies \(R_x\cap R_y=\varnothing\), and
+\(\Delta(R[R_x])\le4\).
+A component of order \(t\) in \(R[R_x]\) has at most
+\(t\min\{4,t-1\}/2\le5\lfloor t/2\rfloor\) edges.
+Summing over the components gives the second part of
+\eqref{small:disjoint}.
+\end{proof}
+
+\subsection{Excluding an odd cycle}
+
+\begin{lemma}\label{small:bipartite}
+The graph \(J\) is bipartite.
+\end{lemma}
+
+\begin{proof}
+Put
+\[
+ \alpha=3\rho-N=2n+14-6m,\qquad
+ \beta=2\rho+D-N=\alpha+m-1 .
+\]
+The hypothesis \(2n\ge m(m-1)\) gives
+\[
+ \alpha\ge m-1,\qquad \beta\ge2m-2,\qquad
+ 2\beta-\rho=2n+21-8m\ge m^2-9m+21>0.
+\]
+A triangle is impossible since its three sets \(R_x\) would be
+pairwise disjoint and \(3\rho>N\).
+If a shortest odd cycle has length \(g\ge7\), each vertex has at most
+two neighbours on it. Indeed the cycle is chordless, and three or
+more neighbours of an outside vertex would cut the cycle into gaps
+of length at least two, one odd and at most \(g-4\).
+This gives a shorter odd cycle. Counting incidences therefore gives
+\(g\rho\le2N\), again impossible.
+
+Suppose there is a cycle \(x_0x_1x_2x_3x_4x_0\) in \(J\).
+Write \(S_i=R_{x_i}\), \(d_i=|S_i|-\rho\ge k_{x_i}\)
+and take indices modulo five. For each \(i\), put
+\[
+ I_i=S_i\cap S_{i+2},\qquad w=|I_i|,\qquad d=d_i+d_{i+2}.
+\]
+Since \(S_{i+1}\) is disjoint from \(S_i\cup S_{i+2}\),
+we have \(w\ge\alpha+d\).
+Each vertex in \(I_i\) has at least
+\[
+ D-N+|S_i\cup S_{i+2}|=\beta+d-w
+\]
+red neighbours in that union. In the sum of these degrees, a red
+edge within \(I_i\) is counted twice and belongs to both induced
+graphs, while any other edge counted belongs to one of them.
+By \eqref{small:disjoint},
+\[
+ w(\beta+d-w)\le e(R[S_i])+e(R[S_{i+2}])\le m d .
+\]
+If \(w<\beta\) then \(w(1+d)\le md\).
+This is impossible for \(d=0\), and for \(d\ge1\) we have
+\(w\ge\alpha+d\ge m\), also impossible.
+Thus \(w\ge\beta\). The same inequality now gives
+\[
+ w\ge\beta+\left(1-\frac{m}{\beta}\right)d
+    >\frac{\rho}{2}+\frac{d}{4}
+    =\frac{|S_i|+|S_{i+2}|}{4},
+\]
+where we used \(\beta>\rho/2\) and \(\beta\ge2m-2\).
+Summing gives \(2\sum_i |I_i|>\sum_i |S_i|\).
+But \(I_i\) and \(I_{i-2}\) are disjoint subsets of \(S_i\),
+because \(S_{i-2}\) and \(S_{i+2}\) are consecutive.
+This contradiction proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{small:main}
+For \(m\ge5\) and \(2n\ge m(m-1)\),
+\[
+ R(F_m,F_n)\le4n+1.
+\]
+\end{proposition}
+
+\begin{proof}
+In the assumed colouring, take the two classes of a bipartition of
+\(J\) given by Lemma~\ref{small:bipartite}.
+Each vertex \(x\) has all of \(R_x\) in the opposite class,
+so its red degree across the partition is at least
+\(\rho=2n+5-2m\). Lemma~\ref{gen:cut} excludes such a partition.
+\end{proof}
+
+\section{The upper bound for \texorpdfstring{$F_4$ versus $F_n$}{F4 versus Fn}}\label{shared4:section}
+
+Put $t=2n\ge12$. Suppose a colouring on $2t+1$ vertices contains
+no red $F_4$ and no blue $F_n$. For brevity write $r_S(v)=d_R(v,S)$,
+$b_S(v)=d_B(v,S)$ and $r(v)=r_V(v)$. We say that a vertex sees
+another if their edge is red, and misses it if their edge is blue.
+Call $S$ subcubic if $\Delta(R[S])\le3$. Isolates and leaves in
+a specified set refer to its induced red graph.
+We use the fact that a graph of matching number at most one
+has all its edges in a star or a triangle. Indeed, if two edges
+are \(ab,ac\), any edge avoiding \(a\) must be \(bc\), which
+then excludes every further edge.
+
+We first exclude subcubic sets of orders $t+2$ and $t+1$, and
+prove $\delta(R)\ge t-1$. For $t\ge14$ we then rule out a blue
+clique of order $t-4$. For $t=12$ we determine the largest
+possible blue clique and use its incident edges.
+
+We shall repeatedly complete blue matchings inside subcubic sets.
+Any even subset of size at least eight admits a perfect blue
+matching by Dirac's theorem. Recall also from the proof of
+Lemma~\ref{gen:match} that each edge of a maximum matching in a
+graph of maximum degree $d$ sends at most $\max\{2,d-1\}$ edges
+from its endpoints to uncovered vertices. If both ends have such
+neighbours, they can have only the same single neighbour.
+
+For disjoint subsets $P,Q$ of a red neighbourhood, both of size
+at least four, the red bipartite graph between them has matching
+number at most three. Removing a vertex cover of size at most
+three by K\H{o}nig's theorem leaves a blue rectangle, namely
+nonempty $A\subseteq P$ and $D\subseteq Q$ with all edges between
+them blue and
+\begin{equation}\label{c25:rectangle}
+ a+b\ge |P|+|Q|-3,\qquad a=|A|,\quad b=|D|.
+\end{equation}
+Thus $a\ge|P|-3$, $b\ge|Q|-3$. Also, if any two members of a set
+have four common red neighbours outside it, the set is subcubic.
+Indeed, four internal red neighbours of any vertex could be
+matched greedily to common red neighbours with that vertex.
+
+\subsection{Subcubic sets and the minimum degree}
+
+\begin{lemma}\label{c25:fourteen}
+There is no subcubic set of order $t+2$.
+\end{lemma}
+\begin{proof}
+Suppose $Y$ is such a set. By Lemma~\ref{gen:match},
+$\delta(R[Y])\ge2$ and $\nu(R[Y])\ge5$.
+For $z\in V\setminus Y$ put $D=N_B(z,Y)$, $b=|D|$,
+$C=Y\setminus D$ and $k=\nu(R[C])$. Then $k\le3$ and $b\ge2$.
+Mark $(z,y)$ for $y\in D$ if $b_D(y)\ge2$, or if $k=3$ and
+$b_D(y)\ge1$.
+
+Each $z$ gets at least two marks. Indeed, for the uncovered set
+$U$ of a maximum red matching in $C$ we have
+\[
+ 2(t+2-b-2k)\le2k+e_R(D,U),
+\]
+where $e_R$ counts red edges between sets. If there were at most
+one mark and $k=3$, the set $D$ would be a red clique, giving
+$e_R(D,U)\le b(4-b)$ and hence $(b-3)^2+1\le0$ since $t\ge12$.
+If $k\le2$, all but at most one member of $D$ would have red
+degree at least $b-2$ there, giving $e_R(D,U)\le3+(b-1)(5-b)$
+and hence $(b-4)^2+2\le0$.
+
+If $y$ receives marks from $z,w$, both have a blue neighbour in
+$U=N_B(y,Y)$, where $|U|\ge t-2$. A blue edge $zw$, or two
+disjoint blue edges from $\{z,w\}$ to $U$, gives a blue fan at
+$y$ by completing the matching within $U$. Thus $zw$ is red and
+$z,w$ have the same unique blue neighbour in $U$. Both marks
+require $k=3$. At $z$ take three disjoint red edges in $N_R(z,Y)$
+and pair $w$ with a remaining common red neighbour in $U$, of
+which there were at least $t-3\ge9$. The number of marks is
+therefore at most $t+2$ and at least $2(t-1)$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{c25:floor}
+We have $\delta(R)\ge t-2$. Equality implies a blue clique of
+order $t-2$.
+\end{lemma}
+\begin{proof}
+A blue clique of order $t$ is impossible. Each outside vertex
+would miss at most one clique vertex, since two misses give a
+blue fan centred at one of them. Thus the $t+1$ outside vertices
+are subcubic by the common-neighbour observation. By
+Lemma~\ref{gen:match} there is a red matching of size four there,
+whose eight endpoints together must miss all $t$ clique vertices.
+
+Take $t+j$ blue neighbours of $v$, where $j=2$ or $3$. By
+\eqref{gen:berge} we may delete $a$ of them leaving at least
+$a+j+2$ odd blue components. There are at most eight components
+as their representatives form a red clique. Thus $a\le6-j$.
+Set aside a smallest component $C$ and a largest $K$, distinct
+even in case of ties. The components other than $C$ have at least
+$3(t+j-a)/4\ge 15/2$ vertices in total, hence at least eight.
+All edges between the remaining components are red.
+The matching number of a complete multipartite graph on $r$ vertices
+with largest part of size $c$
+is $\min\{\lfloor r/2\rfloor,r-c\}$. If $c\ge r/2$, match the
+vertices outside a largest part into it. Otherwise remove a pair
+from two largest parts. The largest remaining part has size at most
+$\lceil(r-2)/2\rceil$, so induction gives the formula. A matching of size four
+would give a red fan at any vertex in $C$. Hence the number $u$
+of vertices outside $C$ and $K$ after deletion satisfies
+$a+j\le u\le3$. At least two components contribute to $u$,
+so $|C|=1$. A red matching of size $4-u$ in $K$ could be extended
+by pairing the $u$ vertices into $K$, since
+$|K|=t+j-a-1-u\ge8-u$. Thus $\nu(R[K])\le3-u$.
+Removing the endpoints of a maximum red matching in $K$ and
+adjoining $v$ gives a blue clique of order at least
+$t+j-a+u-6\ge t+2j-6$. This excludes $j=3$ and proves the claim
+for $j=2$.
+\end{proof}
+
+\begin{lemma}\label{c25:isolates}
+Let $|Z|=t$ and let $I$ consist of at least three isolates in $Z$.
+Suppose
+\begin{equation}\label{c25:split}
+ y\in Y=V\setminus Z,\quad i\in I,\quad yi\in E(B)
+ \quad\Longrightarrow\quad Z\setminus\{i\}\subseteq N_R(y,Z).
+\end{equation}
+Then neither of the following can hold.
+\begin{enumerate}
+\item $|I|\ge4$.
+\item $Y$ is subcubic and $\Delta(R[Z])\le4$.
+\end{enumerate}
+Condition~\eqref{c25:split} follows if $B[Z\setminus\{i,u\}]$
+has a perfect matching for each $i\in I$ and $u\in Z\setminus\{i\}$,
+in particular if $\Delta(R[Z])\le4$. Indeed, two misses $i,u$
+would give a blue fan at $i$ using $yu$.
+\end{lemma}
+\begin{proof}
+First, $|I|\ge4$ forces $Y$ to be subcubic. For a vertex seeing
+all of $I$, any four red neighbours in $Y$ can be matched in red
+to $I$. Each sees all but at most one of $I$, and no $i\in I$ is
+missed by four vertices of $Y$ by Lemma~\ref{c25:floor}.
+This gives Hall's condition. A vertex missing $i\in I$ sees $t-1$
+vertices of $Z$. Each of its red neighbours in $Y$ sees at least
+three of these. If it has four such neighbours, each has red
+degree at most four into $Z$, for otherwise we can match them
+greedily, taking a neighbour with four choices last. But a vertex
+seeing only four in $Z$ sees all of $I$ and has at least $t-6$
+red neighbours in $Y$, already excluded.
+
+In either case take a red matching of size four in $Y$ by
+Lemma~\ref{gen:match}. For every $i\in I$ at least one endpoint
+misses $i$. By \eqref{c25:split} these endpoints are distinct
+for distinct $i$ and see every nonisolated vertex of $R[Z]$.
+If $|I|\ge4$ this implies $\Delta(R[Z])\le3$, since four
+internal red neighbours of a vertex in $Z$ could be paired with
+four such endpoints.
+
+Suppose $R[Z]$ has two disjoint edges. Every $y\in Y$ missing an
+$i\in I$ is a leaf in $Y$. It has a neighbour in $Y$ by
+Lemma~\ref{gen:match}. If it had at least two, we could add to these two
+edges two red edges from neighbours of $y$ in $Y$ into
+$Z\setminus\{i\}$, as each neighbour sees at least $t-6\ge6$
+vertices there. Let $w$ be the unique red neighbour of $y$ in
+$Y$. The vertex $i$ sees all of $Y\setminus\{y,w\}$, since a
+further miss there would give a blue fan at $y$ using the other
+$t-2$ vertices of that set. If $i$ also misses $w$, both $y,w$
+are leaves. Consequently every four-edge red matching in $Y$
+covers $y$, since it must cover a vertex missed by $i$.
+This gives at least three leaves covered by every such matching.
+Thus the matching number is four, since one could omit any edge
+of a larger matching. In a maximum matching at least three pairs
+send red edges to the $t-7\ge5$ uncovered vertices, as there are
+no isolates and each pair sends at most two edges. A pair doing
+so cannot contain a compulsory leaf, since the other endpoint
+could instead be matched to an uncovered vertex. This leaves
+room for at most two compulsory leaves.
+
+Thus $\nu(R[Z])\le1$. The maximum degree there is at most four,
+so a star or triangle accounts for all its red edges, leaving at
+least $t-5$ isolates. We may take all isolates as $I$ by the
+perfect matching criterion. This gives maximum red degree at
+most three as above, hence at least $t-4\ge8$ isolates. The eight
+matching endpoints in $Y$ must now all miss distinct isolates
+and see every nonisolated vertex of $R[Z]$. Such a vertex gives
+a red fan, while $t$ isolates require more than eight endpoints.
+\end{proof}
+
+For a blue clique $X$ of order $k$, put
+\[
+ T=V\setminus X,\qquad p(z)=r_X(z),\qquad
+ H=\{z\in T:p(z)\ge4\},\qquad L=T\setminus H .
+\]
+For $z\in H$ we use \eqref{c25:rectangle} with
+$P=N_R(z,X)$ and $Q=N_R(z,T)$ or $Q=N_R(z,H)$ when $|Q|\ge4$.
+In such rectangles
+\begin{equation}\label{c25:caps}
+ b\le |T|-\delta(R),\qquad p(u)\le k-a \quad (u\in D),
+\end{equation}
+since vertices of $X$ see only vertices in $T$.
+
+\begin{lemma}\label{c25:ten}
+There is no blue clique of order $t-2$. Thus $\delta(R)\ge t-1$.
+\end{lemma}
+\begin{proof}
+Suppose $k=t-2$. No four vertices of $X$ can all miss the same
+two vertices of $T$. Indeed, adjoining the two to $X$ gives a set
+$Z$ as in Lemma~\ref{c25:isolates} with the four vertices as $I$.
+After deleting one of $I$ and any other vertex, match the remaining
+added vertices in blue into the remaining vertices of $I$, then
+pair the rest in $X$. In particular $|L|\le1$, as two vertices of
+$L$ miss at least $k-6\ge4$ common vertices of $X$.
+
+No rectangle as above has $a+b\ge t-5$ and $a,b\ge2$.
+Indeed $a\le3$, $b\le5$ by \eqref{c25:caps}, so only $t=12$
+remains, with $b\ge4$. Then $D$ is a red clique. Otherwise a
+blue pair there, one blue edge from another member to
+$A\setminus\{x\}$ and four pairs in the remaining eight clique
+vertices give a blue fan at $x\in A$. At most $3-a$ members of
+$D$ have $p\le6$. Otherwise reserve $4-a$ such members, match
+$a-1$ others to $A\setminus\{x\}$ in blue, then match the reserved
+ones greedily into $X\setminus\{x\}$, where each has at least
+three choices. Three more pairs in $X$ finish a blue fan at $x$.
+Thus four members of $D$ have $p\ge7$. Each sees at least one
+vertex of $P$, and any two see at least four common vertices
+of $X$. At one of the four, pair $z$ and then the other three
+into its red neighbourhood in $X$, giving a red fan.
+
+If $z\in H$ has $p(z)\le t-7$, use $Q=N_R(z,T)$.
+Then $|Q|\ge5$, $a+b\ge t-5$ and $b\le5$, giving the excluded
+rectangle. Thus $p\ge t-6$ on $H$. If $z\in H$ has four red neighbours
+in $H$, use $Q=N_R(z,H)$. Now $a+b\ge t-5$ and
+$t-9\le a\le k-(t-6)=4$, again impossible. This makes $H$
+subcubic with at least $t+2$ vertices, contrary to
+Lemma~\ref{c25:fourteen}. Lemma~\ref{c25:floor} gives the degree
+claim.
+\end{proof}
+
+\subsection{Excluding a subcubic set of order \texorpdfstring{$t+1$}{t + 1}}
+
+\begin{lemma}\label{c25:thirteen}
+There is no subcubic set of order $t+1$.
+\end{lemma}
+\begin{proof}
+Suppose $Y$ is such a set and put $Z=V\setminus Y$.
+Each member of $Y$ sees at least $t-4$ vertices of $Z$.
+
+\smallskip\noindent
+\emph{The maximum red degree in $Z$ is at most four.}
+Suppose $z\in Z$ sees at least five vertices of $Z$.
+Write $P=N_R(z,Y)$ and $Q=N_R(z,Z)$. If $y\in P$ has three
+red neighbours in $Y$, choose $w\in Q$ seen by $y$, possible
+since $(t-4)+5>t$. Each of these three neighbours sees at least
+$t-10\ge2$ vertices in $N_R(y,Z)\setminus\{z,w\}$.
+If any sees three, we can match all three into this set and
+use $zw$ as a fourth edge at $y$. Thus each sees exactly two
+there. As the set has at least $t-6$ members and each misses
+at most four vertices of $Z$, each sees all other vertices of
+$Z$, including $z$ and every vertex of $Z$ missed by $y$.
+
+If $|P|\le3$ this observation makes $Y\cup\{z\}$ subcubic,
+contrary to Lemma~\ref{c25:fourteen}. Otherwise apply
+\eqref{c25:rectangle} to $P,Q$. We have $a+b\ge t-4\ge8$,
+$2\le b\le4$ and $|P|-a\le2$. Every $y\in A$ has three red
+neighbours in $Y$. This follows from the minimum degree when
+$b=4$. When $b<4$, we have $a\ge5$, and if $y$ had at most two
+red neighbours in $Y$, two vertices of $D$ could be matched
+in blue to two vertices of $A\cap N_B(y,Y)$. At least $t-4$
+vertices of $N_B(y,Y)$ would remain to complete a blue fan.
+The preceding observation now places the three red neighbours
+of $y$ in $P\setminus A$, as they all see $D$. This is impossible.
+
+\smallskip\noindent
+\emph{The red matching number in $Z$ is three.}
+Suppose first that there are four disjoint red edges in $Z$.
+Choose $y$ of minimum red degree $d$ in $Y$. Then $d\in\{1,2\}$
+by Lemma~\ref{gen:match} and the odd order of $Y$. Let
+$W=N_B(y,Z)$, $U=N_B(y,Y)$. If $|W|\le d$, at least $4-d$
+matching edges avoid $W$. Keep $4-d$ of them. Each of the $d$
+red neighbours of $y$ in $Y$ sees at least
+$t-4-d-2(4-d)\ge d$ unused vertices of $Z\setminus W$, giving
+a red fan at $y$. Thus $|W|\ge d+1$. The set $W$ is a red clique,
+since a blue edge there can be combined with $n-1$ pairs in $U$.
+
+We have $\nu(R[U])\ge3$. For $d=1$, removing $y$ and its sole
+neighbour from $Y$ loses at most one matching edge. For $d=2$,
+if the matching number in $U$ were at most two, at least
+$t-6\ge6$ uncovered vertices of a maximum matching would need
+at least twelve incident red edges in $Y$. At most four come
+from matched pairs and at most four from the two neighbours of
+$y$. For $d=1$ any blue edge between $W$ and $U$ would give a
+blue fan at $y$. For $d=2$ two disjoint such edges would do so.
+In the latter case all blue edges between $W$ and $U$, if any,
+share an endpoint by K\H{o}nig's theorem.
+Thus either two vertices of $W$ see all of $U$, or $d=2$ and
+every vertex of $W$ sees $U$ except possibly one common vertex.
+In the first case use three disjoint red edges in $U$ at one
+of the two vertices, pairing the other to a remaining vertex
+of $U$. In the second, delete the exceptional vertex, use two
+disjoint red edges in what remains of $U$, and pair two further
+members of $W$ into the unused vertices there. Both give a red fan.
+
+Now $\nu(R[Z])\le3$ and there are at most two isolates in $Z$
+by Lemma~\ref{c25:isolates}. If $\nu(R[Z])\le2$, then
+\eqref{gen:berge} gives a set of $a\le2$ vertices whose removal
+leaves components of orders $c_j$ with
+$\sum_j\lfloor c_j/2\rfloor\le2-a$. At most $3(2-a)$ vertices
+are in nonsingleton components. Hence
+\[
+ t-2\le \big|\{z\in Z:r_Z(z)>0\}\big|\le a+4a+3(2-a)=6+2a .
+\]
+Equality forces $t=12$, $a=2$ and eight distinct leaves attached
+to the two removed vertices. Each removed vertex sees at least
+seven vertices of $Y$ and each leaf sees at least ten. Thus each
+of its four leaves has at least four common red neighbours with
+it in $Y$, giving a red fan.
+
+\smallskip\noindent
+\emph{A vertex left uncovered gives the final contradiction.}
+Take any vertex $z$ uncovered by a maximum red matching in $Z$
+and assume $r_Z(z)\le1$. For $y\in N_B(z,Y)$ put
+$d=r_Y(y)$ and $W=N_B(y,Z)$. We claim $|W|=d+1$. Indeed the
+upper bound follows from the minimum degree. If $|W|\le d$ then
+at least $3-(|W|-1)\ge4-d$ matching edges avoid $W$, as $z$ is
+uncovered. The preceding construction gives a red fan at $y$.
+For $d\le2$, $W$ is again a red clique. This excludes $d=2$
+by the degree of $z$, and $d=1$ by the earlier leaf argument,
+which only requires that $y$ be a leaf and $|W|\ge2$.
+Consequently $d=3$ and $|W|=4$.
+
+No such $z$ is isolated, since it must miss some $y\in Y$
+to avoid seeing a red matching of size four. Such a $y$ misses
+three further vertices of $Z$, giving a blue fan at $z$ by the
+perfect matching argument of Lemma~\ref{c25:isolates}.
+Among the $t-6\ge6$ uncovered vertices some $z$ is therefore a
+leaf, as the three matched pairs send at most nine edges to them.
+Write $w$ for its neighbour in $Z$.
+
+The vertex $z$ misses at least two vertices of $Y$. If its only
+miss were $y$, there would be three disjoint red edges in
+$Y\setminus\{y\}$. The vertex $w$ sees at least $t-6\ge6$ vertices
+there. All must be covered by every such matching, or $z$ gives
+a red fan. Thus the same six vertices are always covered. No red
+edge joins them to an uncovered vertex, since one could replace
+a matched edge. The uncovered vertices are independent as well.
+This would leave at most six nonisolated vertices in
+$R[Y\setminus\{y\}]$, whereas deleting $y$ leaves at least $t-3$.
+
+Choose two misses of $z$ in $Y$. Each misses at least two vertices
+of $Z\setminus\{z,w\}$, so match them in blue to distinct vertices
+there. The remaining $t-4$ vertices have a perfect blue matching,
+immediate by Dirac for $t\ge14$. For $t=12$, failure would give
+by \eqref{gen:berge} some $a\le3$ whose deletion leaves at least
+$a+2$ odd blue components. Each vertex had blue degree at least
+three among the eight, so each remaining component has size at
+least $4-a$. For $a=0,1,2$ there is no room for the required odd
+components. For $a=3$ there would be a red clique of order five.
+Yet $R[Z\setminus\{z,w\}]$ has matching number at most two by
+the edge $zw$, and at least six nonisolated vertices since
+deleting $z,w$ can isolate only other neighbours of $w$, of
+which there are at most three. A red clique of order five would
+account for all its edges. The perfect matching now completes
+a blue fan at $z$.
+\end{proof}
+
+\subsection{The case \texorpdfstring{\(n\ge7\)}{n at least 7}}
+\label{four:section}
+
+Here \(t=2n\ge14\). We first exclude a blue clique of order \(t-4\)
+and then apply the Tutte--Berge formula inside a red neighbourhood.
+Recall that if any two vertices in a set have four common red
+neighbours outside it, then the set is subcubic. Otherwise four
+red neighbours of a centre in the set can be matched greedily to
+distinct common red neighbours outside it.
+
+\begin{lemma}
+\label{four:high}
+Suppose \(X\) is a blue clique of order \(t-4\). Put \(T=V\setminus X\),
+\(L=\{v\in T:r_X(v)\le3\}\) and \(H=T\setminus L\).
+Every \(v\in H\) has at least six red neighbours in \(X\).
+If \(|L|\le4\), then \(H\) is subcubic.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{c25:ten} every vertex of \(X\) has at most six
+blue neighbours in \(T\).
+For \(v\in H\), let \(P=N_R(v,X)\), \(Q=N_R(v,T)\) and
+\(p=|P|\), \(q=|Q|\). When \(q\ge4\), take \(A,D\) from
+\eqref{c25:rectangle} and put \(a=|A|\), \(b=|D|\).
+Then \(a+b\ge t-4\) and \(b\le6\).
+
+First let \(t\ge16\). We have \(a\ge t-10\ge6\).
+If \(b\ge5\), choose a centre in \(A\), match five vertices of
+\(D\) to other vertices of \(A\) in blue and pair the remaining
+\(t-10\) vertices of \(X\). Thus \(b\le4\), giving \(p\ge t-8\).
+This also holds when \(q\le3\) by the minimum degree bound.
+Two vertices of \(H\) have at least \(2(t-8)-(t-4)=t-12\ge4\)
+common red neighbours in \(X\), proving both assertions.
+
+Now let \(t=14\), so \(|X|=10\). We claim that \(q\ge7\) forces
+\(b\le4\). Otherwise \(b\ge5\) and \(a\ge4\).
+Let \(W\) consist of the vertices of \(Q\) blue to all of \(A\),
+so \(D\subseteq W\). The set \(W\) is a red clique. Indeed, a
+blue edge in \(W\) gives a blue fan at a vertex of \(A\) by using
+three further vertices of \(W\) paired to three other vertices
+of \(A\), then pairing the remaining six vertices of \(X\).
+Each member of \(A\) has a red neighbour in \(Q\setminus W\)
+since it misses at most six vertices of \(T\) in red. If
+\(|W|\ge6\), three red pairs there and a red pair between \(A\)
+and \(Q\setminus W\) give a red fan at \(v\).
+If \(|W|=5\), both \(A\) and \(Q\setminus W\) have at least two
+vertices and their bipartite red graph has no isolated vertices.
+It has a matching of size two, which together with two pairs in
+\(W\) gives the same contradiction.
+
+It follows that \(p\ge6\) when \(q\ge7\), and \(p\ge7\) otherwise.
+If every \(v\in H\) has \(p\ge7\), then pairs in \(H\) have at least
+four common red neighbours in \(X\). Otherwise take \(v\in H\)
+with \(p=6\) and assume \(|L|\le4\). Then \(q\ge7\), \(a=6\),
+\(A=P\) and \(b=4\). Every member of \(D\) has at most four
+red neighbours in \(X\), hence lies in \(L\) by the bound just
+proved. Thus \(L=D\).
+If \(h\in H\) is blue to \(x\in A\) and to another \(x'\in X\),
+a blue fan at \(x\) uses \(hx'\), four pairs from \(L\) into
+\(X\setminus\{x,x'\}\) and two pairs inside the remaining four
+vertices of \(X\). The four pairs can be chosen greedily since
+each member of \(L\) has at least five choices.
+Consequently every member of \(H\) is red to at least five vertices
+of \(A\). Again, every pair in \(H\) has four common red neighbours
+in \(X\), as required.
+\end{proof}
+
+\begin{lemma}
+\label{four:clique}
+There is no blue clique of size \(t-4\).
+\end{lemma}
+
+\begin{proof}
+Keep the notation of Lemma~\ref{four:high}.
+If \(|L|\le4\), then \(H\) is subcubic of size at least \(t+1\),
+contrary to Lemma~\ref{c25:thirteen}.
+Each \(x\in X\) is blue to at most four members of \(L\).
+Otherwise match five such members into \(X\setminus\{x\}\)
+in blue and pair the remaining vertices, giving a blue fan at
+\(x\). Each of the five has at least \(t-8\ge6\) choices.
+If \(|L|\ge6\), then any six members receive at least
+\(2|X|\ge20\) red edges from \(X\), exceeding \(6\cdot3\).
+Therefore \(|L|=5\) and \(|H|=t\).
+
+Every \(x\in X\) has a red neighbour in \(L\).
+Since the total number of red edges between \(X,L\) is at most
+\(15\), the set \(J=\{x\in X:r_L(x)=1\}\) has size at least
+\(2|X|-15\ge5\). Fix \(x\in J\) with unique red neighbour \(w\)
+in \(L\). If \(z\in H\) is blue to \(x\), then \(z\) is red to
+all of
+\[
+ D=(X\setminus\{x\})\cup(L\setminus\{w\}).
+\]
+Indeed, for any \(u\in D\), the set \(D\setminus\{u\}\) admits a
+blue perfect matching. Its at most four members of \(L\) each
+have at least \(t-9\ge5\) blue choices in the remaining clique,
+and after they are matched the rest pair off. A blue \(zu\)
+would therefore complete a blue fan at \(x\).
+
+We show that such a \(z\) has no red neighbour in \(H\) and cannot
+be red to \(w\) if \(r_X(w)\ge2\).
+Take a putative red neighbour \(v\), either in \(H\) or equal to
+\(w\) under the indicated condition. In the red neighbourhood
+of \(z\) we have the five vertices \(S=(L\setminus\{w\})\cup\{v\}\)
+and the set \(X'=X\setminus\{x\}\). We verify that every \(C\subseteq S\)
+has at least \(|C|-1\) red neighbours in \(X'\).
+For \(C\subseteq L\setminus\{w\}\), all its neighbours in \(X\)
+lie in \(X'\), and there are at least \(|X|-3(5-|C|)\) of them,
+because \(L\) covers \(X\) in red. This suffices for \(|C|\ge2\).
+If \(v\in C\cap H\), then \(v\) alone has at least five choices
+by Lemma~\ref{four:high}. If \(w=v\in C\), then it has at least
+one choice, enough for \(|C|\le2\). For \(|C|\ge3\) the covering
+bound \(|X|-1-3(5-|C|)\) suffices.
+Hall's theorem, after adding one universal auxiliary vertex on the
+\(X'\) side, now gives four disjoint red pairs, a contradiction.
+
+It follows that every nonisolated vertex of \(H\) is red to all
+of \(J\). Thus \(H\) is subcubic, since four red neighbours in
+\(H\) could be matched to four vertices of \(J\).
+Also the set \(C_x=N_R(x,H)\cap N_R(w,H)\) has size at least
+\(t-8\ge6\). Indeed, if \(r_X(w)\ge2\), the preceding argument
+gives \(C_x=N_R(w,H)\), and \(w\) has at most seven red neighbours
+outside \(H\). If \(r_X(w)=1\), then
+\(r_H(w)\ge t-6\) and \(r_H(x)\ge t-2\).
+
+If \(R[H]\) has a matching of size three, all its endpoints are red
+to \(x\), so they must include \(C_x\). Otherwise we could pair
+\(w\) to an uncovered member of \(C_x\) for a red fan at \(x\).
+Thus every three-edge matching has precisely \(C_x\) as its endpoint
+set. Every nonisolated vertex belongs to some three-edge matching.
+For an uncovered vertex, add one of its incident edges and remove
+the matching edge it meets, or any matching edge if it meets none.
+Thus at most six vertices are nonisolated.
+If the matching number is at most two, there are at most four
+matched vertices and each matched pair sends at most two red edges
+to the uncovered set. In either case \(H\) has at least
+\(t-8\ge6\) isolated vertices. Since \(H\) is subcubic, deleting
+any two vertices leaves a blue perfect matching by Dirac's theorem.
+This gives \eqref{c25:split} for \(H\), contradicting
+Lemma~\ref{c25:isolates}.
+\end{proof}
+
+\begin{proposition}
+\label{four:main}
+For every \(n\ge7\) we have \(R(F_4,F_n)=4n+1\).
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{c25:ten}, some vertex \(x\) has at least \(t\)
+red neighbours. Otherwise every red degree would be \(t-1\),
+which is odd, on an odd number of vertices.
+Choose \(U\subseteq N_R(x,V)\) with \(|U|=t\).
+Since \(\nu(R[U])\le3\), the Tutte--Berge formula gives a set
+\(S\subseteq U\) of size \(a\) such that the orders \(c_j\)
+of the components of \(R[Z]\), where \(Z=U\setminus S\), satisfy
+\[
+ a+\sum_j \left\lfloor c_j/2\right\rfloor\le3 .
+\]
+In fact, if \(o\) of the components have odd order, the left
+side is \((t+a-o)/2\), which the formula allows us to take
+equal to the matching number.
+There are at least
+\(t-a-2(3-a)=t-6+a\) components. Taking one vertex from each
+would give the blue clique excluded by Lemma~\ref{four:clique}
+if \(a\ge2\). Let \(I\) denote the isolated vertices in \(Z\).
+Since \(c\le3\lfloor c/2\rfloor\) for \(c\ge2\), we have
+\[
+ |I|\ge t-a-3(3-a)=t-9+2a .
+\]
+
+Suppose first that \(a=0\). Every component has order at most
+seven. After deleting any two vertices of \(Z\), the complete
+multipartite graph between the remaining parts of these components
+has a perfect matching unless a part exceeds \((t-2)/2\).
+The only exception to check has \(t=14\) and an intact component
+of order seven. That component contains a blue edge, since a red
+\(K_7\) there would form a red \(K_8\) with \(x\).
+Indeed, each member of such a \(K_8\) would have at least
+\(13-7=6\) red neighbours outside it. Among the remaining \(21\)
+vertices some vertex would meet two members in red, giving a red
+fan at one of them by pairing the other six clique vertices.
+Use the blue edge within the component and pair the other five
+vertices to the remaining five outside it.
+Thus deleting any two vertices of \(Z\) leaves a blue perfect
+matching. This gives \eqref{c25:split}, contradicting
+Lemma~\ref{c25:isolates} since \(|I|\ge t-9\ge5\).
+
+It remains to treat \(a=1\). Here \(|Z|=t-1\), \(|I|\ge7\)
+and all red components in \(Z\) have order at most five.
+After any three deletions from \(Z\), the blue graph has a perfect
+matching between parts, since \(5\le(t-4)/2\).
+Put \(Y=V\setminus Z\), of size \(t+2\).
+Two distinct vertices of \(Y\) each having at least three blue
+neighbours in \(Z\) cannot have a common blue neighbour \(i\in I\).
+Otherwise pair those two vertices in blue to distinct members of
+\(Z\setminus\{i\}\) and use the matching on the remaining \(t-4\)
+vertices for a blue fan at \(i\).
+
+Consequently at most one member of \(Y\) has at most three red
+neighbours in \(I\), since two such members would miss a common
+vertex of \(I\) in red and each would miss at least four.
+Let \(H=\{v\in Y:r_I(v)\ge4\}\), so \(|H|\ge t+1\).
+For \(v\in H\) we claim \(r_Y(v)\le4\).
+If \(r_Y(v)\ge5\), apply \eqref{c25:rectangle} to \(N_R(v,I)\)
+and \(N_R(v,Y)\). We obtain \(|A|+|D|\ge6\), with
+\(|D|\ge r_Y(v)-3\ge2\).
+Each member of \(I\) has all its red neighbours in \(Y\), so
+\(|D|\le(t+2)-(t-1)=3\) by Lemma~\ref{c25:ten}.
+Thus \(|A|\ge3\), contradicting the preceding restriction on a pair
+of vertices of \(D\).
+It follows that \(r_Z(v)\ge t-5\) for \(v\in H\).
+Two members of \(H\) have at least \(2(t-5)-(t-1)=t-9\ge4\)
+common red neighbours in \(Z\). This makes \(H\) subcubic,
+contrary to Lemma~\ref{c25:thirteen}, and proves the upper bound.
+
+For the lower bound, two disjoint blue cliques of order \(2n\)
+with all edges between them red contain neither a red triangle
+nor a blue \(F_n\).
+\end{proof}
+
+\subsection{The largest blue clique when \texorpdfstring{$n=6$}{n = 6}}\label{c25:section}
+
+Now $t=12$ and $|V|=25$. We show that the largest blue clique
+has order eight. Recall that for a blue clique $X$ of order $k$
+we put $T=V\setminus X$, $p(z)=r_X(z)$, $H=\{z\in T:p(z)\ge4\}$
+and $L=T\setminus H$. We call a vertex of red degree one in an
+induced red graph a leaf of that graph.
+
+\begin{lemma}\label{c25:nine}
+There is no blue clique of order nine.
+\end{lemma}
+\begin{proof}
+Suppose $k=9$. We first
+record a restriction on any blue rectangle $A\subseteq X$,
+$D\subseteq T$ with $a\ge4$, $b\ge3$. Necessarily $a=4$,
+$D$ is a red clique and every member sees all of $X\setminus A$.
+Indeed, adjoin three vertices of $D$ to $X$ and use $I=A$
+in Lemma~\ref{c25:isolates}. After deleting $i\in A$ and one
+other vertex, the added vertices still present can be matched
+into $A$ unless $a=4$ and two vertices of $A$ were deleted.
+In this last case a blue edge among the three, or one blue edge
+from them to $X\setminus A$, still gives a perfect matching by
+pairing the rest in $X$. Thus any violation of the restriction
+would allow a choice of three vertices giving the forbidden
+twelve-set.
+
+We claim $p\ge6$ on $H$. If $4\le p(z)\le5$, apply
+\eqref{c25:rectangle} with $Q=N_R(z,T)$. We have $a+b\ge8$,
+$b\le5$ and $a,b\ge3$. We may enlarge $A$ within $P=N_R(z,X)$
+to include all vertices missed by every member of $D$. The rectangle
+restriction excludes $a>4$.
+If $a=4$, then $b\ge4$ and the restriction just proved applies.
+For $p(z)=5$, at a vertex of $D$ pair $z$ and three other members
+of $D$ to distinct vertices in $X\setminus A$, starting with $z$.
+For $p(z)=4$ we have $|Q|\ge7$, so each vertex in $A$ sees at
+least two vertices of $Q\setminus D$, by \eqref{c25:caps} applied
+to its misses in $T$. Two such disjoint edges and two red pairs
+in $D$ give a fan at $z$.
+
+Otherwise $a=3$, $b=5$. A blue pair in $D$ would give a blue
+fan at $x\in A$, by pairing two more members of $D$ into
+$A\setminus\{x\}$ and taking three pairs in the remaining six
+vertices of $X$. At most one member of $D$ has $p\le4$, since
+two such vertices would allow four disjoint blue edges from $D$
+into $X\setminus\{x\}$, using the two with at least four choices
+last, and then two pairs in $X$. Thus at least four members have
+$p\ge5$. Any two of these see four common vertices in the six-set
+$X\setminus A$. At least one sees a vertex of $P$, for otherwise
+these four and $P$ give a rectangle with $a\ge4$
+and $b\ge4$, already excluded in the preceding paragraph. At that vertex of $D$, pair $z$ first and then
+three of the others into its red neighbourhood in $X$.
+This proves the claim.
+
+The set $H$ is subcubic. Otherwise use $Q=N_R(z,H)$ in
+\eqref{c25:rectangle} at $z\in H$ with $|Q|\ge4$. Then
+$3\le p(z)-3\le a\le3$, so $p(z)=6$, $D=Q$, and each member
+of $D$ sees all six vertices of $X\setminus A$. A blue pair in
+$D$ is excluded just as above. A red fan follows at a member of
+$D$ by pairing $z$ and three others into $X\setminus A$.
+
+By Lemma~\ref{c25:thirteen} we have $|L|\ge4$.
+Each $x\in X$ misses at most three vertices of $L$, for four could
+be matched in blue to $X\setminus\{x\}$, with two more pairs in
+$X$. Thus $6|L|\le 3\cdot9$ and $|L|=4$. Each $x\in X$ sees at
+least one member of $L$. At least six see just one, since there
+are at most twelve red edges between $X$ and $L$. Call these
+vertices of $X$ leaves.
+
+Fix a leaf $x$, write $w$ for its red neighbour in $L$ and
+put $D=L\setminus\{w\}$. If $z\in H$ misses $x$, it sees all of
+$(X\setminus\{x\})\cup D$. Indeed, given a second miss there, pair
+it in blue to $z$, match the remaining members of $D$ into the
+remaining clique vertices and pair the rest, giving a blue fan at
+$x$. The members of $D$ each miss at least six vertices of $X$.
+There is also a red matching of $D$ into $X\setminus\{x\}$.
+Each member sees some vertex of $X$ by Lemma~\ref{c25:ten},
+and together they see at least five by the rectangle restriction.
+No two can see just one vertex between them, since the third sees
+at most three. This proves Hall's condition. Consequently $z$ is
+isolated in $R[H]$, since any red neighbour there sees at least
+five vertices of $X\setminus\{x\}$ and could extend this matching
+at $z$.
+
+We have $|H|=12$ and $\nu(R[H])\ge3$. Otherwise at most eight
+vertices could be nonisolated, by the bound on edges from matched pairs to uncovered vertices,
+contrary to Lemma~\ref{c25:isolates}. Every leaf sees every
+nonisolated vertex in $R[H]$, so the matching number is exactly
+three. In a maximum matching at most four vertices are covered
+by every maximum matching. Indeed, there are at most three isolates,
+so at least three uncovered vertices have neighbours. At least
+two matched pairs must meet them, and in each such pair one end
+can be left uncovered by a swap.
+
+The vertex $w$ sees at least $11-3-3=5$ vertices in $H$. Each
+that is nonisolated must be covered by every maximum matching,
+since otherwise we could pair it with $w$ at $x$ and use a matching
+of size three avoiding it. Thus $w$ sees an isolate. If it missed
+any isolate it would see the other eleven vertices of $H$ by
+\eqref{c25:split}, hence at least eight nonisolated ones.
+So $w$ sees every isolate, forcing $x$ to miss every isolate by
+the same matching argument. This holds for every leaf. An isolate
+in $H$ now misses at least six of the thirteen outside vertices,
+contrary to the minimum red degree.
+\end{proof}
+
+\begin{lemma}\label{c25:seven}
+There is no red clique of order seven, and no red clique of order
+five joined in red to three other vertices.
+\end{lemma}
+\begin{proof}
+For a red seven-clique $K$, each member needs at least five
+red neighbours outside $K$. Call an outside neighbour shared if
+it sees at least two members of $K$. Two shared neighbours of
+$x\in K$ cannot be paired in red to distinct vertices of
+$K\setminus\{x\}$, since the four remaining vertices give two
+more edges. Thus if $x$ has two or more shared neighbours, they
+all see exactly the same pair $\{x,x'\}$ in $K$. These vertices
+of $K$ occur in disjoint pairs. Each pair needs at least five
+outside vertices of its own. Each of the $u$ unpaired vertices
+needs at least four private neighbours. As $u$ is odd,
+$5(7-u)/2+4u\ge19>18$.
+
+For a red five-clique joined to three other vertices, each clique
+vertex needs four further red neighbours. None can be shared, as
+one such edge to a second clique vertex and three edges from the
+remaining clique vertices to the three given vertices would give
+a red fan at the first. This requires twenty vertices where only
+seventeen are available.
+\end{proof}
+
+\begin{lemma}\label{c25:eight}
+The maximum red degree is twelve and there is a blue clique of
+order eight.
+\end{lemma}
+\begin{proof}
+Let $S$ consist of $s$ red neighbours of a vertex $v$, where
+$s=12$ or $13$. Since $\nu(R[S])\le3$, Tutte--Berge gives
+$A\subseteq S$, $a=|A|\le3$, such that the red components on
+$Z=S\setminus A$ have orders $c_j$ satisfying
+\begin{equation}\label{c25:cost}
+ \sum_j\lfloor c_j/2\rfloor\le3-a .
+\end{equation}
+There are at least $s-a-3(3-a)$ isolated vertices in $R[Z]$.
+
+For $s=13$, $a\ge2$ gives a blue clique of order at least nine
+by taking one vertex per component. If $a=1$, $Z$ has order twelve,
+at least six isolates and maximum red degree at most four,
+contrary to Lemma~\ref{c25:isolates}. If $a=0$, remove an isolate.
+The remaining twelve vertices have a perfect blue matching between
+components unless some component has order seven. Such a component
+has an internal blue edge by Lemma~\ref{c25:seven}. Taking this
+edge leaves five vertices there to match to the other five.
+Either way the isolate centres a blue fan. This proves the degree
+upper bound. Some red degree is twelve, as eleven-regularity would
+give an odd degree sum.
+
+Take $s=12$ and suppose that there is no blue clique of order
+eight. Again $a\ge2$ is impossible by taking component
+representatives. We deal separately with $a=0$ and $a=1$.
+
+\smallskip\noindent
+\emph{No deletion.} Let $I$ be all the isolates in $R[Z]$.
+For $i\in I$ and $u\in Z\setminus\{i\}$ the remaining ten vertices
+have a perfect blue matching. This follows from the multipartite
+observation unless a component has six or seven vertices left.
+Six such vertices contain a blue edge, since a red six-clique
+together with $v$ is excluded. Seven contain two disjoint blue
+edges, since otherwise their blue edges form a star or triangle,
+giving a red six-clique or a red four-clique joined to three
+vertices. Adding $v$ contradicts Lemma~\ref{c25:seven} in either
+case. Taking the required internal blue edges leaves equal numbers
+inside and outside that component.
+
+Thus \eqref{c25:split} holds, and $|I|=3$ by
+Lemma~\ref{c25:isolates} and \eqref{c25:cost}. The other nine
+vertices form three connected red triples. In $Y=V\setminus Z$,
+both ends of every red edge see all of $I$. Indeed if an endpoint
+misses $i\in I$, it sees all of $Z\setminus\{i\}$. Use one red
+edge in each triple and pair the other endpoint to an isolate
+seen by both.
+
+Choose $y\in Y$ seeing at least four vertices of $Y$, using
+Lemma~\ref{c25:thirteen}. If it sees at least five, then
+$N_R(y,V)\setminus I$ is a blue clique, since any red edge
+there leaves three neighbours in $Y$ to pair with $I$. This
+clique has order at least eight. Otherwise $y$ sees exactly four
+vertices of $Y$ and at least four of $Z\setminus I$.
+No vertex in the latter group sees any of the four in $Y$ or
+another in its own group, by the same argument. Each must therefore
+have at least $11-(13-4)=2$ red neighbours in $Z$, so at most
+one can belong to each connected triple, a contradiction.
+
+\smallskip\noindent
+\emph{One deletion.} Now $|Z|=11$. Take five isolates $I$ in
+$R[Z]$ and put $T=V\setminus Z$. Each $i\in I$ misses two or
+three vertices of $T$ by the degree bounds. If $y,w\in T$ both
+miss $i$, they see one another, since $Z\setminus\{i\}$ has a
+perfect blue matching. Moreover
+\begin{equation}\label{c25:eleven}
+ d_R(y,Z)\le8 \quad\Longrightarrow\quad
+ Z\setminus\{i\}\subseteq N_R(w,Z).
+\end{equation}
+Indeed, otherwise pair $y,w$ in blue to distinct vertices of
+$Z\setminus\{i\}$, taking $w$ first as $y$ has at least two choices.
+The remaining eight vertices have a perfect blue matching unless
+they contain a whole red component of order five. By
+\eqref{c25:cost} there is at most one such component and all other
+vertices are isolated. An internal blue edge of the component
+would suffice, so it must be a red clique. We can choose the two
+pairs to use a vertex of this clique if either $y$ or $w$ misses
+one. If only $y$ misses one, the choice for $w$ is outside it.
+Otherwise $y,w$ and the clique give a red seven-clique.
+This proves \eqref{c25:eleven}.
+
+Let $Y$ consist of the vertices in $T$ seeing at least three of
+$I$. Two vertices outside $Y$ in $T$ would miss a common $i$
+and each miss at least three vertices of $Z$, violating
+\eqref{c25:eleven}. Hence $|Y|\ge13$. Every $y\in Y$ sees at
+least four vertices of $Z$. Otherwise it sees at least eight
+in $T$, and these form a blue clique. Indeed any red edge among
+them leaves six of them to which three red neighbours of $y$ in
+$I$ can be matched, as each misses at most three vertices of $T$.
+
+By Lemma~\ref{c25:thirteen} choose $y\in Y$ with $d_R(y,Y)\ge4$ and put
+$P=N_R(y,Z)$, $Q=N_R(y,Y)$. Apply \eqref{c25:rectangle}.
+Since $|P|+|Q|\ge10$, we have $a+b\ge7$.
+If $b=1$, then $A=P$, impossible since any two vertices of $Y$
+see a common member of $I$. If $A$ meets $I$, then $b\le3$ and
+$a\ge4$, contradicting \eqref{c25:eleven} for two members of $D$.
+Thus $a\le |P|-3$, forcing $D=Q$ and $y$ to see exactly three of
+$I$. Also $|P|\le12-4=8$. Choose $i\in I$ missed by $y$.
+A second vertex $w\in T$ missing $i$ sees $y$ and all of
+$Z\setminus\{i\}$ by \eqref{c25:eleven}. Thus $w\in Q$ sees
+$A$, the final contradiction.
+\end{proof}
+
+\subsection{Edges incident with the eight-clique}
+
+Take a blue clique $X$ of order eight and again use $T,H,L,p$
+as above. By Lemma~\ref{c25:nine} every vertex of $T$ sees at
+least one vertex of $X$. Here are two facts about any blue
+rectangle $A\subseteq X$, $D\subseteq T$.
+\begin{enumerate}
+\item If $a,b\ge4$, then $D$ is a red clique. Otherwise adjoin
+four members of $D$, including a blue edge, to $X$. They give the
+twelve-set excluded by Lemma~\ref{c25:isolates} with $I=A$.
+After deleting $i\in A$ and one other vertex, match the added
+vertices left into the remaining part of $A$ if possible.
+If there are too few vertices there, both ends of the blue edge
+remain. Take that edge first. In both cases pair the rest in $X$.
+\item If $a\ge2$, $b\ge5$, then $\nu(B[D])\le1$ and
+$\nu(R[D])\ge2$. Two blue pairs would give a blue fan at
+$x\in A$, using a fifth vertex of $D$ paired to another vertex of
+$A$ and three further pairs in $X$. On five vertices with no two
+disjoint blue edges, the blue edges are contained in a star or
+triangle, so there are two disjoint red edges.
+\end{enumerate}
+
+\begin{lemma}\label{c25:high}
+Every member $z$ of $H$ has $p(z)\ge5$ and $H$ is subcubic.
+\end{lemma}
+\begin{proof}
+Fix $z\in H$ and put $P=N_R(z,X)$, $Q=N_R(z,T)$, $p=p(z)$
+and $q=|Q|$.
+
+First $q\le6$. Otherwise apply \eqref{c25:rectangle} to $P,Q$,
+giving $a+b\ge8$, $b\le6$, $a\ge2$, $b\ge4$. Enlarge $D$ to
+include all members of $Q$ missing all of $A$. There are two
+disjoint red edges in $D$ by the two rectangle facts, since $b=4$
+requires $a\ge4$. Each member of $A$ sees at least one vertex of
+$Q$, since it misses at most six of $T$. If $|Q\setminus D|\ge2$,
+the red bipartite graph from $A$ to $Q\setminus D$ has no
+isolates on either side and hence a matching of size two, giving
+a red fan at $z$. Otherwise $|Q\setminus D|=1$ and $b=6$.
+Some red edge joins $P$ to $D$, since otherwise $D$ is a red
+clique by the first fact and $D\cup\{z\}$ contradicts
+Lemma~\ref{c25:seven}. Take this edge, a red edge from $A$ to
+$Q\setminus D$, and two disjoint red edges among the five unused
+members of $D$ by the second fact. This proves $q\le6$ and hence
+$p\ge5$.
+
+Suppose now that $z$ sees four vertices in $H$.
+
+\smallskip\noindent
+\emph{Case $p=5$.} We have $q=6$. Apply \eqref{c25:rectangle}
+to $P,Q$. Then $a+b\ge8$, and $b\ge3$, so $D$ meets $H$.
+Consequently $2\le a\le3$, $b\ge5$ and $K=D\cap H$ has at least
+$b-2$ vertices. Each member of $K$ sees at least two vertices of
+$P$, and any two see at least four common vertices of $X$, since
+both see at least five in $X\setminus A$.
+
+There is a blue pair $i,j$ in $K$. Indeed, for a red clique in $K$
+of order four, at one vertex pair $z$ and then the other three
+to distinct common red neighbours in $X$ with the centre.
+If $K$ were a red triangle with $|K|=3$, then $b=5$, $a=3$,
+and every member would see all of $X\setminus A$. Some member $h$
+of $K$ sees a vertex $u\in D\setminus K$, since otherwise
+$D$ contains two disjoint blue edges. At $h$ pair $u$, then $z$,
+then the two remaining members of $K$ into $X\setminus A$.
+This is possible since $u$ sees at least one vertex there and
+$z$ sees two.
+
+By the second rectangle fact $D\setminus\{i,j\}$ is a red clique.
+If $b=6$, pair $i,j$ into $P$ and take two pairs in this clique.
+If $b=5$, let $u$ be the remaining vertex of $Q$. If $u$ misses
+all of $P$, enlarge $D$ by $u$ and use the same argument.
+Otherwise we may suppose $i$ sees a member of the remaining
+red triangle $D\setminus\{i,j\}$, since if neither did there
+would be two disjoint blue edges. Thus $D\setminus\{j\}$ has
+two disjoint red edges, and we can pair $u$ and then $j$ into
+$P$, again giving a red fan at $z$.
+
+\smallskip\noindent
+\emph{Case $p\ge6$.} Apply \eqref{c25:rectangle} with $P$
+and $Q'=N_R(z,H)$. Now $3\le p-3\le a\le3$, so $p=6$,
+$D=Q'$, and each member of $D$ sees all of $X\setminus A$.
+If $b\ge5$, a red edge in $D$ and three pairs from other members
+of $D$ to $P\setminus A$ suffice. If $b=4$, the members of $D$
+cannot form a red clique, since at one of them we can pair $z$
+and the other three into $X\setminus A$. Choose a blue pair there.
+As $q\ge5$, take $u\in Q\setminus D$, necessarily in $L$.
+If $u$ sees any member of $A$, use this edge and three edges
+from $D$ to $P\setminus A$ at $z$. Otherwise choose $x\in A$
+as blue centre. Use the blue pair in $D$, match the other two
+members to $A\setminus\{x\}$, pair $u$ to a missed vertex in
+$X\setminus A$ and take two more pairs in $X$.
+\end{proof}
+
+\begin{proposition}\label{c25:main}
+Every red--blue colouring of $K_{25}$ contains a red $F_4$ or a
+blue $F_6$.
+\end{proposition}
+\begin{proof}
+Continue under the assumption to the contrary. Put $\ell=|L|$.
+By Lemmas~\ref{c25:thirteen} and~\ref{c25:high}, $|H|\le12$,
+so $\ell\ge5$. Each $x\in X$ misses at most four members of $L$.
+Indeed, five such members each miss at least four vertices in
+$X\setminus\{x\}$. Unless their sets of choices are the same
+four-set, Hall's theorem gives five blue pairs, and the remaining
+two clique vertices form a sixth. In the exception they miss the
+same five vertices of $X$ and see the same three. The first
+rectangle fact makes them a red five-clique, contradicting
+Lemma~\ref{c25:seven}.
+
+Thus $5\ell\le4\cdot8$ and $\ell=5$ or $6$. Every vertex of $X$
+sees at least $\ell-4$ members of $L$. Some $x\in X$ attains
+this bound, since there are at most $3\ell$ red edges across.
+For $\ell=5$ we can choose $x$ so that its unique red neighbour
+$w\in L$ sees at least two vertices of $X$. Otherwise, if $r$
+vertices of $X$ have only one red neighbour in $L$, these use
+$r$ distinct vertices of $L$ which see no other member of $X$,
+leaving $2(8-r)\le3(5-r)$, impossible.
+
+Write $D=N_B(x,L)$ and $X'=X\setminus\{x\}$. Then $|D|=4$,
+and $x$ already misses eleven vertices in $D\cup X'$.
+By Lemma~\ref{c25:eight} it misses some $z\in H$. We claim
+$z$ sees all of $D\cup X'$. Given another miss there, pair it
+to $z$ in blue. The remaining members of $D$ can be matched in
+blue into the remaining clique vertices. Indeed, there are at
+least three choices each. Failure would require all four members
+of $D$ to remain with the same three choices, so they would
+originally miss the same five vertices of $X$. Each of those five
+must see all $\ell-4$ members of $L\setminus D$, whereas a member
+of $L$ sees at most three vertices of $X$. Pairing the remaining
+clique vertices in blue now gives a fan at $x$, proving the claim.
+
+For $\ell=6$ a red matching from $D$ into $X'$ gives a fan at $z$.
+Indeed if $j$ members of $D$ together saw at most $j-1$ vertices
+of $X'$, they would miss at least $9-j$ vertices of $X$.
+Each of these sees at least two of the other $6-j$ members of $L$,
+so $2(9-j)\le3(6-j)$, impossible for $j>0$.
+
+Thus $\ell=5$ and $|H|=12$. There are three disjoint red edges
+from $D$ to $X'$. Otherwise by the matching form of Hall's theorem
+some $j$ members of $D$ would see at most $j-2$ vertices of $X'$.
+Each sees at least one, so $j\ge3$. Counting as above gives
+$10-j\le3(5-j)$, impossible. Since every member of $H$ sees at
+least four vertices of $X'$, a red neighbour of $z$ in $H$ would
+extend this matching to a red fan at $z$. Thus $z$ is isolated
+in $R[H]$. If $z$ missed $w$, then $w$ would see the other eleven
+vertices of $H$ by the perfect matching argument of
+Lemma~\ref{c25:isolates}, since $H$ is subcubic. This and the two
+vertices seen in $X$ contradict the red degree upper bound.
+Thus $z$ sees all of $L\cup X'$.
+
+Finally a red matching of size four from $L$ to $X'$ is impossible
+at $z$. Some $j$ members of $L$ must therefore see at most $j-2$
+vertices of $X'$ between them. Every member sees at least one by
+the choice of $w$ and Lemma~\ref{c25:nine}. Hence $j\ge3$ and
+$9-j\le3(5-j)$, forcing $j=3$. These three vertices see a single
+common vertex of $X'$. The other two members of $L$ cover the
+remaining six vertices of $X'$ with disjoint red triples of
+neighbours. Among the three there is a red edge, since otherwise
+they and the six form a blue nine-clique. Use this edge, match
+the third to the common vertex, and match the other two members
+of $L$ into their disjoint triples. The resulting red fan at $z$
+completes the proof.
+\end{proof}
+
+\section{Conclusion and verification}\label{concl:section}
+
+\begin{proof}[Proof of Theorem~\ref{intro:main}]
+The constructions in Section~\ref{intro:section} give the lower
+bound \(4n+1\) and exclude equality for \(m\le n<\binom m2\).
+For \(n\ge\binom m2\), Proposition~\ref{small:main} gives the upper
+bound when \(m\ge5\). If \(m=4\), then \(n\ge6\). Apply
+Proposition~\ref{four:main} for \(n\ge7\) and
+Proposition~\ref{c25:main} for \(n=6\). This exhausts the range.
+\end{proof}
+
+For example, when \(m=4\), the strict lower bound at \(n=5\) is
+\(22\), while \(n=6\) gives equality at \(25\).
+More generally the obstruction proves strictness below the
+threshold without determining the amount by which the lower
+bound is exceeded. Determining \(R(F_m,F_{\binom m2-1})\)
+for \(m\ge4\) is a natural next question.
+
+\subsection{A separate formal proof}
+
+The proof above requires no computation. The accompanying Lean
+development \cite{xing} proves the same theorem with a different
+division into cases. In particular, its general reduction leaves
+twelve pairs, listed in Table~\ref{tab:cases}. The arguments in
+Sections~\ref{small:section} and~\ref{shared4:section} combine
+these cases with the larger ranges, except for the separate
+argument on 25 vertices.
+
+\begin{table}[htbp]
+\centering
+\caption{Pairs left by the general reduction in the formal proof.
+The values in each row correspond in order to the listed indices.}
+\label{tab:cases}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\(m\)& \(n\) & \(R(F_m,F_n)\)\\
+\midrule
+\(4\)& \(6,7,8,9\)     & \(25,29,33,37\)\\
+\(5\)& \(10,11,12,13\) & \(41,45,49,53\)\\
+\(6\)& \(15,16,17\)    & \(61,65,69\)\\
+\(7\)& \(21\)          & \(85\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The specification in \texttt{StandardFan.lean} uses the vertex set
+\(\{*\}\cup(\{1,\dots,s\}\times\{0,1\})\), up to relabelling.
+The centre \(*\) is adjacent to every other vertex, and two other
+vertices are adjacent exactly when their first coordinates agree
+and their second coordinates differ. A copy is an injective
+edge-preserving map. The file \texttt{SemanticBridge.lean} proves
+the equivalence with the neighbourhood matching condition in
+\eqref{gen:fan}. The theorem \texttt{WindmillAudit.main} in
+\texttt{UniversalAudit.lean} uses the least forcing order, quantifies
+over all finite vertex sets and interchanges the two colours by
+complementation. The file \texttt{OddException.lean} also checks
+the 13-vertex example of Zhao and Wei \cite[Proposition~3.3]{zw}.
+
+\subsection{Research methods and reproducibility}
+
+The author directed the investigation and specified the goal of
+a complete formal proof. OpenAI Codex was used to seek structural
+reductions, derive matching and degree inequalities, analyse the
+small cases and develop the Lean proofs. Separate agents investigated
+different branches. A second graph specification was written
+independently of the internal definitions and connected to them
+by proofs in both directions. The shorter combinatorial arguments
+in this paper were developed in a subsequent synthesis.
+
+The proof package fixes Lean 4.37.0 and the mathlib revision in
+its dependency manifest. The verification script checks the source
+inventory, compiles all 181 modules in an empty directory, inspects
+the axiom reports and runs \texttt{leanchecker --fresh} on the
+entry point. The reported axioms for the main theorem are
+propositional extensionality, classical choice and quotient
+soundness. These checks require no AI service.
+
+\section*{Data and code availability}
+The full Lean sources, verification commands, source checksums and
+a record of the kernel replay are available in the versioned
+repository \cite{xing}. No external experimental dataset is required.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+OpenAI Codex (GPT-6) was used to organise the mathematical arguments,
+prepare and revise the English and Chinese texts, check consistency
+between versions and prepare the \LaTeX{} sources. Its role in
+proof discovery and formalization is described above. The author
+takes responsibility for the content of this work.
+
+\begin{thebibliography}{10}
+
+\bibitem{burr}
+S.A. Burr, Ramsey numbers involving graphs with long suspended
+paths, J. London Math. Soc. (2) 24 (1981) 405--413.
+\url{https://doi.org/10.1112/jlms/s2-24.3.405}.
+
+\bibitem{linli}
+Q. Lin, Y. Li, On Ramsey numbers of fans, Discrete Appl. Math.
+157 (2009) 191--194.
+\url{https://doi.org/10.1016/j.dam.2008.05.004}.
+
+\bibitem{lld}
+Q. Lin, Y. Li, L. Dong, Ramsey goodness and generalized stars,
+European J. Combin. 31 (2010) 1228--1234.
+\url{https://doi.org/10.1016/j.ejc.2009.10.011}.
+
+\bibitem{zbc}
+Y. Zhang, H. Broersma, Y. Chen, A note on Ramsey numbers for fans,
+Bull. Aust. Math. Soc. 92 (2015) 19--23.
+\url{https://doi.org/10.1017/S0004972715000398}.
+
+\bibitem{zw}
+Q. Zhao, B. Wei, Some exact values on Ramsey numbers related to fans,
+preprint, 2022. \url{https://arxiv.org/abs/2211.02338v2}.
+
+\bibitem{js}
+H. Jiang, Z. Shao, An \(8+9\) gluing computation for the Ramsey
+number \(R(F_3,F_4)\), preprint, 2026.
+\url{https://arxiv.org/abs/2610.26109v1}.
+
+\bibitem{mw}
+S. Mi, Y. Wang, The asymptotic diagonal Ramsey number of fans,
+preprint, 2026. \url{https://arxiv.org/abs/2612.12879v1}.
+
+\bibitem{diestel}
+R. Diestel, Graph Theory, fifth ed., Graduate Texts in Mathematics,
+vol. 173, Springer, Berlin, 2017.
+\url{https://doi.org/10.1007/978-3-662-53622-3}.
+
+\bibitem{berge}
+C. Berge, Sur le couplage maximum d'un graphe, C. R. Acad. Sci.
+Paris 247 (1958) 258--259.
+
+\bibitem{xing}
+J. Xing, The sharp Ramsey goodness threshold for pairs of fans,
+Lean formalization, version 1.0.0, 2026.
+\url{https://github.com/JusticerR/fan-ramsey-threshold/tree/v1.0.0}.
+
+\end{thebibliography}
+\end{document}
