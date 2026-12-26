@@ -1,0 +1,1656 @@
+% Compile with XeLaTeX until the references settle. All references and tables are included.
+\documentclass[preprint,11pt]{elsarticle}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\ifPDFTeX\else
+  \usepackage{unicode-math}
+  \setmathfont[BoldFont=latinmodern-math.otf]{latinmodern-math.otf}
+\fi
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp Ramsey goodness threshold for pairs of fans},pdfauthor={Jieming Xing},
+ pdfsubject={Graph Ramsey theory},pdfkeywords={Ramsey number, Ramsey goodness, fan, matching, graph partition}}
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+\journal{European Journal of Combinatorics}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\keywordtitlesep{\enspace}
+% Equations are numbered consecutively throughout.
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.6em}
+\widowpenalty=5000
+\clubpenalty=5000
+\newcommand{\cut}{\mathbin{\backslash}}
+\newcommand{\bN}{N_B}
+\newcommand{\rN}{N_R}
+\newcommand{\parthead}[1]{\par\smallskip\noindent\emph{#1}\enspace}
+\begin{document}
+\begin{frontmatter}
+\title{The sharp Ramsey goodness threshold for pairs of fans}
+\author[a]{Jieming Xing\corref{cor}}
+\ead{lianathens@qq.com}
+\cortext[cor]{Corresponding author.}
+\affiliation[a]{organization={School of Computer Engineering and Science, Shanghai University},
+ addressline={99 Shangda Road},city={Shanghai},postcode={200444},country={China}}
+
+\begin{abstract}
+Let \(F_s\) consist of \(s\) triangles sharing one vertex and otherwise
+disjoint. For \(4\le m\le n\) we prove that the Ramsey number
+\(R(F_m,F_n)\) equals \(4n+1\) if and only if \(n\ge\binom m2\).
+This answers a question of Zhang, Broersma and Chen from 2015
+for every \(m\ge4\). We force a partition with small internal red
+degrees in any counterexample and exclude it by a weighted application
+of Hall's theorem. Comparing two blue neighbourhoods resolves the
+case \(m=4\), including \(R(F_4,F_6)=25\). For \(F_m\)-free graphs
+we also give degree conditions under which common-neighbour counts
+recover the unique bipartition with internal degrees below \(m\).
+Both results have been formalized in Lean.
+\end{abstract}
+
+\begin{keyword}
+Ramsey number \sep Ramsey goodness \sep Fan \sep Matching
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+The fan \(F_s=K_1+sK_2\) is the join of a single vertex and a matching
+of size \(s\). For finite simple graphs \(G,H\), write \(R(G,H)\) for
+the least \(N\) such that every red--blue colouring of the edges of
+\(K_N\) contains a red copy of \(G\) or a blue copy of \(H\).
+Copies are ordinary subgraphs, so extra edges are allowed.
+
+Two blue \(2n\)-cliques with all cross-edges red give
+\(R(F_m,F_n)\ge 4n+1\). The red graph is bipartite and the blue
+components are too small for \(F_n\). We determine exactly when
+this construction is extremal for \(4\le m\le n\).
+
+\begin{theorem}\label{main}
+For all integers \(4\le m\le n\),
+\[
+ R(F_m,F_n)=4n+1 \quad\Longleftrightarrow\quad n\ge\binom m2 .
+\]
+\end{theorem}
+
+In particular, for each \(m\ge4\), the least integer \(b\ge m\) such
+that equality holds for every \(n\ge b\) is \(\binom m2\). The first
+two boundary values are \(R(F_4,F_6)=25\) and \(R(F_5,F_{10})=41\).
+
+\subsection{Ramsey goodness and the threshold question}
+
+In Burr's terminology \cite{burr}, a connected graph \(G\) is
+\(H\)-good if it attains the chromatic lower bound
+\[
+ R(G,H)\ge (|V(G)|-1)(\chi(H)-1)+\sigma(H),
+ \qquad |V(G)|\ge \sigma(H),
+\]
+where \(\sigma(H)\) is the smallest colour-class size over all proper
+\(\chi(H)\)-colourings of \(H\). Since \(\chi(F_m)=3\) and
+\(\sigma(F_m)=1\), our question is when \(F_n\) is \(F_m\)-good.
+
+Li and Rousseau \cite{lr} and Lin and Li \cite{linli} established
+\(F_1\)-goodness and \(F_2\)-goodness, respectively, for \(n\ge2\).
+Lin, Li and Dong \cite{lld} proved \(F_m\)-goodness for each fixed
+\(m\) and all sufficiently large \(n\). In 2015, Zhang, Broersma
+and Chen \cite[Theorem~1.5]{zbc} gave the explicit sufficient condition
+\[
+ n\ge \max\{m^2-m/2,\,11m/2-4\}.
+\]
+They also gave a construction showing that
+\(R(F_m,F_n)\ge4n+2\) for \(m\le n<\binom m2\).
+In \cite[Remark~1.6]{zbc} they asked whether \(n\ge\binom m2\)
+suffices. Theorem~\ref{main} gives an affirmative answer throughout
+the range in which the interval of the construction is nonempty.
+
+The restriction \(m\ge4\) is essential. Zhao and Wei
+\cite[Theorem~1.3]{zw} proved \(R(F_3,F_3)=14\), whereas the proposed
+formula gives \(13\) at \(m=n=3\). Jiang and Shao \cite{js} obtained
+\(R(F_3,F_4)=17\) by a gluing computation. In a computational
+preprint, Murakami \cite[Theorem~1]{mur} reports \(R(F_3,F_5)=21\),
+\(R(F_4,F_4)=18\) and \(R(F_4,F_5)=22\). The last two values
+complement Theorem~\ref{main}, which gives \(R(F_4,F_n)=4n+1\)
+for every \(n\ge6\) independently of these computations.
+
+Near the diagonal, Zhang and Chen \cite[Theorem~3]{near} proved,
+in particular, that \(R(F_m,F_n)\ge4n+m/2\) for
+\(m\ge4\) and \(m\le n\le5m/4-1\).
+Mi and Wang \cite[Theorem~1.5]{mw} determined the diagonal asymptotic
+\(R(F_n,F_n)=(3+\sqrt3+o(1))n\).
+Theorem~\ref{main} locates the transition to equality with the
+chromatic lower bound. It leaves the exact values below that
+transition open in general.
+
+\subsection{The star forest and the first forced matching}\label{sec:forest}
+
+Put \(t=2n\). A fan of size \(s\) centred at \(x\) in a graph \(G\)
+is equivalent to a matching of size \(s\) in \(G[N_G(x)]\).
+To see the significance of the number \(m(m-1)\), consider the
+following form of the construction of Zhang, Broersma and Chen
+\cite[p.~20]{zbc}.
+If \(m\le n<\binom m2\), take two sets of orders \(t\) and \(t+1\)
+with all cross-edges red. On the larger side put a red spanning forest
+of \(m-1\) stars, each of order between \(2\) and \(m\). This is possible
+because \(2(m-1)\le t+1\le m(m-1)\). Colour every remaining edge blue.
+All blue degrees are below \(t\). At a red centre on the smaller side
+a matching in the neighbourhood uses at most one edge per star. At a
+centre on the larger side each matching edge uses an internal red
+neighbour of the centre, of which there are at most \(m-1\).
+This proves the lower bound \(4n+2\) below the threshold.
+
+The first value \(n=\binom m2\) gives \(t+1=m(m-1)+1\).
+At this size every graph of maximum degree at most \(m-1\) without
+isolated vertices contains a matching of size \(m\)
+(Lemma~\ref{sparsecount}). Thus even replacing the star forest by
+an arbitrary graph with the same degree restrictions cannot extend
+the construction. Two difficulties remain. A colouring need not come
+with two such parts, and some cross-edges may be blue.
+
+In our colour convention, Zhang, Broersma and Chen
+\cite[pp.~22--23]{zbc} use intersections of large blue cliques to
+find a partition with small internal red degrees on the larger side.
+They then force a red isolate in a chosen \((t+1)\)-set on that side.
+Their upper bound on the number of nonisolated vertices contains
+the term \(m(2m-1)\), which exceeds \(t\) by \(m^2\) at the proposed
+threshold.
+
+We use the red matching forced by the extra vertex. Every vertex
+on the smaller side must have a blue edge to an endpoint of this
+matching. Each endpoint with blue neighbours across the partition
+divides a unit of weight equally among them. A vertex receiving too
+little weight would be the centre of a blue fan by Hall's theorem.
+Summing the resulting lower bounds leads to a contradiction
+(Sections~\ref{sec:match} and~\ref{sec:cut}).
+
+To obtain the partition, we first prove that the minimum red degree
+is at least \(t+4-m\). Section~\ref{sec:small} proves this for \(m\ge5\).
+For \(m=4\) we compare the blue neighbourhoods of two possible
+centres (Sections~\ref{sec:four} and~\ref{sec:reverse}).
+
+Finally, we delete at most \(m-1\) vertices from each red neighbourhood.
+The remaining sets are either disjoint or overlap in more than half
+of each set. This produces the required partition and completes the
+proof in Section~\ref{sec:split}. The same argument gives a structural
+result for dense \(F_m\)-free graphs. In Section~\ref{sec:recover}
+we show how to recover the unique partition from common-neighbour
+counts and why a single count can fail at the boundary.
+Section~\ref{sec:lean} relates the results to their Lean formalization.
+
+\section{Matching estimates}\label{sec:match}
+
+For the upper bound suppose, to the contrary, that
+\[
+ m\ge4,\qquad t=2n\ge m(m-1),\qquad N=2t+1
+\]
+and that a colouring on a vertex set \(V\) of order \(N\) has
+neither a red \(F_m\) nor a blue \(F_n\). Write \(R,B\) for its two
+colour graphs, \(\delta=\delta(R)\) and \(\omega=\omega(B)\).
+We say that \(x\) \emph{sees} its red neighbours \(\rN(x)\)
+and \emph{misses} its blue neighbours \(\bN(x)\).
+Write \(r_S(x),b_S(x)\) for the respective degrees into \(S\).
+Use \(e_R(S)\) and \(e_R(S,T)\) for the red edge counts inside
+\(S\) and between disjoint sets \(S,T\). Write \(\nu(G)\) for the
+matching number of \(G\) and abbreviate \(\nu(R[S])\) to
+\(\nu(S)\). A set \(S\) is \emph{sparse} if
+\(\Delta(R[S])\le m-1\).
+
+\subsection{Matchings in a neighbourhood}
+
+We use Hall's theorem, K\H{o}nig's theorem and Dirac's theorem in
+their standard forms \cite{diestel}. Two consequences will recur.
+
+\parthead{Rectangles.}
+Let \(P,Q\) be disjoint subsets of \(\rN(x)\). A maximum red
+matching between them has size at most \(m-1\). By K\H{o}nig's
+theorem a cover of at most \(m-1\) vertices meets every such edge.
+Removing the cover leaves sets \(A\subseteq P\), \(D\subseteq Q\)
+with all edges between them blue. We call \(A\times D\) a blue
+rectangle and write
+\begin{equation}\label{rect}
+ a=|A|,\qquad b=|D|,\qquad a+b\ge |P|+|Q|-m+1 .
+\end{equation}
+Both sets are nonempty if \(|P|,|Q|\ge m\).
+
+\parthead{Completing a blue matching.}
+If \(U\subseteq\bN(x)\) has order \(t-h\), a blue matching of
+\(h\) vertices of \(\bN(x)\cut U\) into \(U\) gives a blue fan
+at \(x\) as soon as the remaining \(t-2h\) vertices of \(U\)
+have a blue perfect matching. Every sparse set of even order
+\(u\ge2m\) has a blue perfect matching. Indeed, its minimum blue
+degree is at least \(u-m\ge u/2\), so Dirac's theorem gives a
+Hamilton cycle.
+
+We also use the Tutte--Berge formula \cite{berge}. For every graph
+\(G\) there is a set \(A\subseteq V(G)\) such that
+\begin{equation}\label{tb}
+ |A|+\sum_C\lfloor |C|/2\rfloor=\nu(G),
+\end{equation}
+where \(C\) ranges over the components of \(G-A\).
+Thus \(G-A\) has \(|V(G)|-2\nu(G)+|A|\) odd components.
+Choosing one vertex from each gives
+\(\alpha(G)\ge |V(G)|-2\nu(G)+|A|\).
+If \(\alpha(G)=|V(G)|-2\nu(G)\), then \(A\) is empty and all
+components are odd cliques. An even component would give an extra
+representative, as would two nonadjacent vertices in one component.
+
+\subsection{The capacity of a sparse set}
+
+\begin{lemma}\label{sparsecount}
+A sparse set \(S\) has at most \(m\nu(S)\) nonisolated vertices
+in red. If \(|S|=t+p\) with \(p\ge1\), then \(r_S(v)\ge p\)
+for all \(v\in S\), and
+\begin{equation}\label{sparse}
+ p\le m-1,\qquad
+ \nu(S)\ge\frac{p(t+p)}{m-2+2p},\qquad \nu(S)\ge m+p-1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(U\) be the vertices uncovered by a maximum red matching in
+\(S\). They are independent in red. Each matched pair sends at most
+\(m-2\) red edges to \(U\). This follows from the degree bound
+if only one end has neighbours in \(U\). If both do, they must
+have the same single neighbour there, since otherwise the pair
+can be replaced by two edges. In this case use \(2\le m-2\).
+Counting the matched vertices and their neighbours in \(U\)
+gives the first assertion.
+
+If \(|S|=t+p\), a vertex of internal red degree below \(p\) has
+\(t\) blue neighbours in \(S\), which have a blue perfect matching.
+Consequently \(p\le \delta(R[S])\le m-1\). Counting edges into \(U\)
+now gives
+\[
+ p(t+p-2\nu(S))\le(m-2)\nu(S).
+\]
+The last estimate in \eqref{sparse} follows by integrality, since
+\begin{align*}
+ p(t+p)-(m+p-2)(m-2+2p)
+ &\ge 1+(p-1)\bigl((m-2)^2-p+1\bigr)>0 .
+\end{align*}
+\end{proof}
+
+\subsection{A weighted form of Hall's obstruction}
+
+\begin{lemma}\label{hall}
+In a bipartite graph with parts \(P,Z\), let each vertex of \(P\)
+of positive degree divide one unit of weight equally among its
+neighbours. Let \(W(x)\) be the weight received by \(x\in Z\).
+Suppose that the degrees in \(P\) are at most \(C>0\), and that
+\(h\ge1\) chosen neighbours of \(x\) cannot be matched into
+\(Z\cut(\{x\}\cup T)\), where \(T\subseteq Z\cut\{x\}\) and
+\(|T|=d\). Then
+\begin{equation}\label{weight}
+ W(x)\ge\min_{1\le s\le h}
+ \left(\frac{s}{\min(C,s+d)}+\frac{h-s}{C}\right),
+ \qquad \sum_{z\in Z}W(z)\le |P|.
+\end{equation}
+In particular \(W(x)\ge1\) if \(d=0\).
+\end{lemma}
+\begin{proof}
+By Hall's theorem some \(s\) of the chosen neighbours have at most
+\(s-1\) available targets between them. Each has degree at most
+\((s-1)+1+d=s+d\) and thus contributes at least
+\(1/\min(C,s+d)\) to \(x\). The other \(h-s\) contribute at least
+\(1/C\) each. Summing the weight sent gives the second bound.
+\end{proof}
+
+\begin{lemma}\label{clique}
+If \(X\) is a blue clique of order \(t-s\), where \(0\le s<n\),
+then
+\begin{equation}\label{cl}
+ t-s>2(m+s)\quad\Longrightarrow\quad\nu(V\cut X)<m+s .
+\end{equation}
+Moreover \(\omega<t\).
+\end{lemma}
+\begin{proof}
+Suppose that \(m+s\) disjoint red edges outside \(X\) have endpoint
+set \(P\). Every \(x\in X\) misses at least \(s+1\) vertices of \(P\),
+or \(x\) sees both ends of \(m\) edges. A blue matching of \(s+1\)
+such vertices into \(X\cut\{x\}\) would complete a blue fan at \(x\),
+since the remaining \(t-2s-2\) vertices form a blue clique.
+Lemma~\ref{hall} applied to the blue edges between \(P\) and \(X\)
+with \(d=0\) gives \(t-s\le |P|=2(m+s)\).
+
+If \(|X|=t\), any outside vertex misses at most one vertex of \(X\).
+Indeed, two misses would give a blue fan centred at one of them,
+using the edge from the other to the outside vertex. Any two outside
+vertices therefore have at least \(t-2\ge m\) common red neighbours in
+\(X\). If a vertex of \(V\cut X\) saw \(m\) others there, we could match
+these neighbours greedily into \(X\) in red. Hence \(V\cut X\) is
+sparse, and its order \(t+1\) forces \(m\) red pairs by
+Lemma~\ref{sparsecount}, contradicting \eqref{cl} with \(s=0\).
+\end{proof}
+
+\section{Excluding a sparse partition}\label{sec:cut}
+
+Suppose that \(V\) splits into two sparse sets. The larger set
+has more than \(t\) vertices. A large red matching there forces many
+blue edges across the partition. A direct count suffices for some
+part sizes. When the parts are nearly equal, we use
+Lemma~\ref{hall} to take account of how these edges are distributed.
+
+\begin{lemma}\label{cutlem}
+Let \(Y,Z\) be a partition of \(V\) with \(|Y|>|Z|\).
+The following configurations are impossible.
+\begin{enumerate}
+\item[\rm (i)] \(m\ge5\), \(\delta\ge t+3-m\), and both parts are sparse.
+\item[\rm (ii)] \(m=5\), \(\delta\ge t-2\), \(Z\) is sparse,
+\(|Y|=t+1\), \(\Delta(R[Y])\le8\) and \(\nu(Y)\ge5\).
+\item[\rm (iii)] \(m=4\), \(\delta\ge t\), and both parts have
+internal maximum red degree at most two.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write \(|Y|=t+p\), \(z=|Z|=t+1-p\), where \(p\ge1\).
+Each vertex of \(Y\) misses at most \(z-\delta+\Delta(R[Y])\)
+vertices in \(Z\). In cases (i), (ii) and (iii), respectively,
+we may thus use the following upper bounds \(C\) on this number.
+\[
+ 2m-3-p,\qquad 10\quad(p=1),\qquad 3-p\quad(p\le2).
+\]
+Here \(p\le2\) in (iii) follows from Lemma~\ref{sparsecount}.
+
+\parthead{Counting cross-edges.}
+Put \(k=\nu(Y)\). Each vertex of \(Z\) misses at least \(k-m+1\)
+endpoints of a maximum red matching in \(Y\). Hence
+\begin{equation}\label{rawcount}
+ z(k-m+1)\le 2kC .
+\end{equation}
+In (iii) there are no isolates in \(R[Y]\). Each matched pair
+has at most one distinct unmatched neighbour, since the maximum
+degree is two and a matching cannot be augmented. Thus
+\(3k\ge t+p\ge13\). Now \(k\ge5\) and \eqref{rawcount} gives
+\(z\le5C\le10\), whereas \(z\ge11\).
+In (i) with \(m=5\) and \(p\ge3\), we have \(p\le4\) and
+\(k\ge8\) by \eqref{sparse}. Thus \(z\le4C\le16\), whereas \(z\ge17\).
+
+\parthead{The demand at a vertex.}
+In the remaining cases take \(r=m+p-1\) disjoint red edges in \(Y\)
+with endpoint set \(P\), using \eqref{sparse} or (ii). For \(x\in Z\)
+write \(d=r_Z(x)\) and \(h=p+d\). We claim
+\begin{equation}\label{charge}
+ b_P(x)\ge h,\qquad b_Z(x)=t-h .
+\end{equation}
+The second equality follows from \(|Z|=t+1-p\). If \(x\) missed
+at most \(h-1\) endpoints, it would see at least \(m-d\) whole
+edges of the matching. Reserve \(m-d\) of them. Each of the \(d\)
+red neighbours of \(x\) in \(Z\) has, together with \(x\), at least
+\begin{align*}
+ &(t+3-m-d)+(t+4-2m)-(t+p)\\
+ &\hspace{20mm}= t+7-3m-p-d\ge2m-d
+\end{align*}
+common red neighbours in \(Y\). The last inequality uses \(p\le2\)
+when \(m=5\), and \(t\ge m(m-1)\), \(p\le m-1\) when \(m\ge6\).
+After the \(2(m-d)\) reserved vertices are removed, each neighbour
+has at least \(d\) choices. Matching them greedily gives a red
+\(F_m\) at \(x\), proving \eqref{charge}.
+
+\parthead{Weight received across the partition.}
+Apply the weighting of Lemma~\ref{hall} to the blue graph between
+\(P\) and \(Z\). For every \(x\in Z\) we have
+\begin{equation}\label{weightmin}
+ CW(x)\ge \min\left\{\frac{C+p}{2},\,2\sqrt C+p-2\right\}.
+\end{equation}
+Indeed, if \(h+d\ge C\), then \(CW(x)\ge h\ge(C+p)/2\).
+Otherwise \(2h<C+p\le2m+1\), so \(h\le m\) by integrality.
+Since \(n\ge2m\), this gives \(t-2h\ge2m\). Any \(h\) of the
+neighbours counted by \(b_P(x)\) cannot be matched in blue into
+\(\bN(x)\cap Z\), for the remaining vertices there would have
+a blue perfect matching. The forbidden targets, apart from \(x\),
+are its \(d\) red neighbours in \(Z\).
+As \(s+d\le h+d<C\), \eqref{weight} gives
+\[
+ CW(x)\ge\min_{1\le s\le h}\left(\frac{Cs}{s+d}+h-s\right).
+\]
+The function in parentheses is concave on \([1,h]\). At \(s=h\)
+its value is \(Ch/(h+d)\ge(C+p)/2\), since \(h-d=p\) and
+\(C\ge h+d\). At \(s=1\) it is
+\(C/(d+1)+d+p-1\ge2\sqrt C+p-2\). This proves \eqref{weightmin}.
+
+\parthead{Comparison with the mean.}
+The mean of \(CW(x)\) over \(Z\) is at most \(2rC/z\).
+For \(m\ge6\), the first term of the minimum in \eqref{weightmin}
+is \(m-3/2\), and the second is at least \(9/2\) by using
+\(C\ge8,7,4\) for \(p=1,2,\ge3\), respectively.
+On the other hand, \(r+C=3m-4\) and \(z\ge(m-1)^2+1\), so
+\[
+ \frac{2rC}{z}\le\frac{(3m-4)^2}{2((m-1)^2+1)}<\frac92 .
+\]
+For \(m=5\) in (i), the lower bound is at least \(7/2\) for both
+\(p=1\) and \(p=2\), and the means are at most \(3\) and \(60/19\),
+respectively. In (ii) the lower bound is \(2\sqrt{10}-1>5\), and
+the mean is at most \(5\). Each case is impossible.
+\end{proof}
+
+\section{From a small red degree to a large blue clique}\label{sec:small}
+
+We next force the degree bound that will produce a partition.
+A vertex of small red degree has a large blue neighbourhood with
+no matching of size \(n\). Deleting a set as in \eqref{tb} leaves
+many blue components. Since edges between distinct components
+are red, almost all the remaining vertices must lie in one component.
+
+\begin{lemma}\label{barrier}
+Let \(m-3\le j\le m-1\) be an integer. If \(\delta\le t-j\),
+then
+\[
+ \omega\ge t-2(m-1-j).
+\]
+For \(m=4\), \(j=1\) we assume \(\delta=t-1\).
+In particular \(\delta\ge t+2-m\).
+\end{lemma}
+\begin{proof}
+Choose \(t+j\) blue neighbours of a vertex \(x\). Such a choice is
+possible since \(N-1=2t\). Apply \eqref{tb} to their blue graph.
+As its matching number is at most \(n-1\), deletion of a set \(A\)
+of size \(a\le n-1\) leaves at least \(a+j+2\) odd components.
+Write \(r=t+j-a\) for the remaining order and let \(C\) be a
+smallest component, of order \(c\).
+
+\parthead{There are at least \(2m\) remaining vertices outside \(C\).}
+For \(m\ge5\), we have \(r\ge n+j+1\ge3m-2\) and there are at least
+\(m-1\) components. Hence
+\(r-c\ge r(m-2)/(m-1)>2m-1\).
+For \(m=4\), there are at most eight components, since nine
+representatives would form a red \(K_9\). When \(j=1\) even a
+red \(K_8\) is impossible. Its eight vertices would have at least
+\(8(t-8)>2t-7\) red incidences with the \(2t-7\) outside vertices.
+An outsider adjacent in red to two clique vertices gives a red
+\(F_4\) centred at one of them, by pairing the other with the
+outsider and pairing the remaining six. Thus \(a+j+2\le7\)
+for \(j=1\) and \(a+j+2\le8\) otherwise. In either case \(r\ge9\),
+which suffices if \(c=1\). If \(c\ge2\), then
+\(r\ge2(a+j+2)\), so \(3r\ge2t+4j+4\).
+As there are at least three components, \(r-c\ge2r/3>7\).
+
+\parthead{The large component.}
+Choose a largest component \(U\) other than \(C\), and set
+\(u=r-c-|U|\). The complete multipartite graph with parts the
+components other than \(C\) is red. A complete multipartite graph
+of order \(v\) with largest part of order \(b\) has matching number
+\(\min\{\lfloor v/2\rfloor,v-b\}\). Indeed, if \(b\ge v/2\)
+match the other vertices into that part. Otherwise remove one
+vertex from each of two largest parts and apply induction.
+The two upper bounds are immediate.
+
+Every vertex of \(C\) sees this multipartite graph. Since
+\(r-c\ge2m\), we obtain \(u\le m-1\). Also, \(m-u\) disjoint
+red edges in \(U\) would leave at least \(u\) vertices of \(U\)
+free to be paired with the \(u\) vertices outside \(C\cup U\)
+among the \(r\) vertices. Consequently
+\begin{equation}\label{smallparts}
+ u\ge(a+j)c\ge a+j+c-1,\qquad u\le m-1,\qquad
+ \nu(U)\le m-1-u .
+\end{equation}
+The first bound in \eqref{smallparts} counts the at least \(a+j\)
+components other than \(C\) and \(U\).
+The vertices uncovered by a maximum red matching in \(U\), together
+with \(x\), form a blue clique. Hence
+\begin{equation}\label{largeclique}
+ \omega\ge 1+|U|-2\nu(U)
+ \ge 1+r-c-u-2(m-1-u)\ge t-2(m-1-j).
+\end{equation}
+Taking \(j=m-1\) and using Lemma~\ref{clique} proves the degree bound.
+\end{proof}
+
+\begin{lemma}\label{floor5}
+If \(m\ge5\), then \(\delta\ge t+4-m\).
+\end{lemma}
+\begin{proof}
+Suppose otherwise. By Lemma~\ref{barrier} we have
+\(\delta=t+i-m\) for \(i=2\) or \(3\). Applying the same lemma
+with \(j=m-i\), take a largest blue clique \(X\) of order
+\(k=t-s\), where \(1\le s\le2i-2\). Put
+\[
+ T=V\cut X,\quad L=\{z\in T:r_X(z)<m\},\quad
+ H=T\cut L,\quad \ell=|L|.
+\]
+Each \(x\in X\) misses at most \(s\) members of \(L\).
+Otherwise \(s+1\) of them could be matched in blue into
+\(X\cut\{x\}\), each having at least \(k-m\ge s+1\) choices.
+Pairing the remaining clique vertices would give a blue fan. Thus
+\begin{equation}\label{L}
+ \ell(k-m+1)\le sk .
+\end{equation}
+If \(\ell\ge s+1\), \eqref{L} implies
+\(m(m-1)\le t\le m(s+1)-1\). Since \(m\ge5\) and \(s\le4\),
+we must have \(m=5\), \(s=4\), and \(k\ge16\) then gives \(\ell=5\).
+
+\parthead{The set \(H\) is sparse.}
+For \(z\in H\) with \(r_T(z)\ge m\), apply \eqref{rect} to its
+red neighbours in \(X\) and \(T\), in that order. Each vertex of
+\(A\) has all its red neighbours in \(T\) and misses \(D\). Thus
+\[
+ b\le |T|-\delta=m+1+s-i,\qquad
+ a\ge t-3m+2i-s\ge s+2 .
+\]
+If \(b\ge s+1\), any vertex of \(A\) would be the centre of a blue
+fan, by matching \(s+1\) members of \(D\) to other members of \(A\).
+Hence \(b\le s\). As \(a+b\ge\delta-m+1\), we have
+\[
+ r_X(z)\ge a\ge t+i+1-2m-s .
+\]
+The lower bound on \(r_X(z)\) also holds if \(r_T(z)<m\).
+Every member of \(D\) sees at most
+\(k-a\le2m-i-1<t+i+1-2m-s\) vertices of \(X\), so \(D\subseteq L\).
+It follows that \(r_H(z)\le r_T(z)-b\le m-1\) in the rectangle
+case, and the other case is immediate.
+
+\parthead{The cases \(s\le2\).}
+Here \(\ell\le s\). If \(\ell<s\), then \(H\) contains a sparse set
+of size \(t+2\). By \eqref{sparse} its matching number is at least
+\(m+2\), since \(2(t+2)>(m+1)(m+2)\). This contradicts \eqref{cl},
+whose size hypothesis holds for \(m\ge5\) and \(s\le2\).
+
+If \(\ell=s\), put \(Z=X\cup L\). Then \(|Z|=t\), \(|H|=t+1\),
+and \(\Delta(R[Z])\le m\). At least
+\(k-s(m-1)=t-sm\ge2m\) vertices of \(X\) are red isolates in \(Z\).
+Choose \(m\) disjoint red edges in \(H\) by \eqref{sparse}.
+Every vertex of \(Z\) is missed by at least one of their endpoints.
+An endpoint missing an isolate \(v\) of \(Z\) must see all of
+\(Z\cut\{v\}\). Indeed, if it also missed \(w\), the blue edge to
+\(w\) and a blue perfect matching in \(Z\cut\{v,w\}\) would give
+a blue fan at \(v\). This perfect matching exists by Dirac's theorem,
+as \(t-2\ge2m+2\). Thus at least \(2m\) distinct endpoints are
+needed for the isolates in \(X\), leaving none for \(L\ne\varnothing\).
+
+\parthead{The cases \(s=3,4\).}
+Now \(i=3\). Put \(Z=X\cup L\). Suppose first that \(\ell\le4\).
+If \(z\in Z\) sees at least \(m\) vertices in \(Z\), then \(z\in L\).
+It sees at most \(m-2+\ell\) vertices of \(Z\), hence at least \(m\)
+of \(H\). Apply \eqref{rect} to its red neighbours in \(Z,H\).
+We obtain \(a+b\ge t+4-2m\). Each vertex of \(A\) sees at most
+\(m-2+\ell\) vertices of \(Z\), so
+\[
+ b\le |H|-\delta+m-2+\ell\le2m .
+\]
+If \(A\subseteq L\), then \(a\le\ell-1\le3\). Otherwise a vertex
+of \(A\cap X\) gives \(b\le |H|-\delta+\ell\le m+2\).
+A vertex of \(D\) has at most \(m-1\) red neighbours in \(H\),
+so in this latter case \(a\le |Z|-\delta+m-1\le2m-4\).
+In both cases \(a+b<t+4-2m\), a contradiction.
+Now \(Z,H\) are sparse, contrary to Lemma~\ref{cutlem}(i).
+
+Finally let \(\ell=5\). Then \(m=5\), \(s=4\) and
+\(t\in\{20,22,24\}\). Each member of \(L\) sees a vertex of \(X\)
+by maximality of the clique. Each \(x\in X\) sees a member of \(L\)
+since it misses at most four. Any \(j\ge2\) members of \(L\) together
+see at least \(k-4(5-j)\ge j\) vertices of \(X\), by bounding the
+contribution of the other \(5-j\). Hall's theorem gives a red matching
+of \(L\) into \(X\). Thus \(Z\) has order \(t+1\), maximum red degree
+at most eight and a matching of size five, contrary to
+Lemma~\ref{cutlem}(ii).
+\end{proof}
+
+For \(m\ge5\) the proof now continues in Section~\ref{sec:split}.
+The next two sections deal exclusively with \(m=4\).
+
+\section{Large blue cliques when \texorpdfstring{\(m=4\)}{m = 4}}\label{sec:four}
+
+In this section and the next, \(m=4\), \(t\ge12\) and
+\(\delta\ge t-2\) by Lemma~\ref{barrier}. A sparse set thus induces
+a red graph of maximum degree at most three. Isolates, leaves and
+components refer to the red graph on the indicated set unless
+another colour is specified. Our aim is to prove \(\delta\ge t\).
+We first rule out two configurations that would allow a large
+blue clique to coexist with the absence of a blue fan.
+
+\subsection{Two obstructions}
+
+\begin{lemma}\label{two}
+There is no sparse set of order \(t+2\).
+\end{lemma}
+\begin{proof}
+Suppose \(Y\) is such a set. By Lemma~\ref{sparsecount},
+\(\delta(R[Y])\ge2\) and \(\nu(Y)\ge5\).
+For each \(z\notin Y\) put
+\[
+ D=\bN(z)\cap Y,\qquad b=|D|,\qquad k=\nu(Y\cut D)\le3 .
+\]
+In particular \(b\ge2\), since deleting \(b\) vertices loses at most
+\(b\) matching edges. For this \(z\) mark \(y\in D\) if
+\(b_D(y)\ge2\), or if \(k=3\) and \(b_D(y)\ge1\).
+
+\parthead{Each \(z\) marks at least two vertices.}
+Let \(U\) be the uncovered set of a maximum matching in \(R[Y\cut D]\).
+Each pair sends at most two red edges to \(U\), as in
+Lemma~\ref{sparsecount}. Since \(U\) is independent in red,
+\[
+ 2(t+2-b-2k)\le 2k+e_R(D,U).
+\]
+Suppose at most one vertex is marked. If \(k=3\), a blue edge in
+\(D\) would mark both ends. Thus \(D\) is a red clique and
+\(e_R(D,U)\le b(4-b)\). If \(k\le2\), all but at most one vertex
+of \(D\) have at least \(b-2\) red neighbours there, so
+\(e_R(D,U)\le3+(b-1)(5-b)\).
+Substitution with \(t\ge12\) gives respectively
+\((b-3)^2+1\le0\) or \((b-4)^2+2\le0\), both impossible.
+
+\parthead{Marks belonging to different vertices are disjoint.}
+Suppose \(z,w\) both mark \(y\), and put \(U'=\bN(y)\cap Y\).
+Then \(|U'|\ge t-2\), and each of \(z,w\) misses at least one
+vertex of \(U'\). A blue edge \(zw\) could be completed at \(y\)
+using \(t-2\) vertices of \(U'\). Two disjoint blue edges from
+\(z,w\) into \(U'\) could likewise be completed using \(t-4\)
+further vertices. Both orders are even and at least eight.
+Thus \(zw\) is red and each has exactly one blue neighbour
+in \(U'\), the same for both. In particular \(k=3\) for \(z\), by the definition
+of a mark. Take three red pairs seen by \(z\) in \(Y\).
+The vertices \(z,w\) have at least \(t-3>6\) common red neighbours
+in \(U'\), so pairing \(w\) with an unused one gives a red \(F_4\)
+at \(z\). This proves disjointness. Counting marks now gives
+\(2(t-1)\le t+2\), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{iso}
+There is no set \(Z\) of order \(t\) with a set \(I\) of at least
+four isolates such that, for each \(i\in I\), every outside vertex
+missing \(i\) sees all of \(Z\cut\{i\}\).
+This condition on outside vertices holds if deleting \(i\) and any
+other vertex of \(Z\) leaves a blue perfect matching. In particular,
+it holds if \(\Delta(R[Z])\le4\).
+\end{lemma}
+\begin{proof}
+If an outside vertex misses \(i\) and \(w\in Z\cut\{i\}\), its blue
+edge to \(w\) and the stated perfect matching give a blue fan at \(i\).
+For maximum red degree four, the matching exists by Dirac's theorem
+on \(t-2\ge10\) vertices.
+
+\parthead{Both parts are sparse.}
+Suppose \(Z,I\) satisfy the hypotheses and let \(Y=V\cut Z\).
+Each vertex of \(Y\) misses at most one member of \(I\), and each
+isolate misses at most \(t+1-\delta\le3\) vertices of \(Y\).
+A vertex of \(Y\) seeing all of \(I\) cannot see four neighbours
+in \(Y\). Each of the four would see at least three members of \(I\),
+and together they would see all of \(I\). Hall's theorem would
+match the four into \(I\), giving a red fan. Hence each vertex of \(Y\) has
+at least \(t-5\) red neighbours in \(Z\). Those seeing all of \(I\)
+have at least \(\delta-3\), and the others have exactly \(t-1\).
+
+Fix \(y\in Y\) missing some \(i\in I\). For each red neighbour \(v\)
+of \(y\) in \(Y\), the vertices \(y,v\) have at least
+\((t-1)+(t-5)-t=t-6\ge4\) common red neighbours in \(Z\).
+With four such \(v\) we could choose a distinct common red neighbour
+for each in turn and obtain a red \(F_4\) at \(y\). Thus \(r_Y(y)\le3\).
+
+Now \(Y\) is sparse of order \(t+1\), so every vertex has positive
+red degree in \(Y\) and \(\nu(Y)\ge4\). Take four red pairs in \(Y\).
+Each \(i\in I\) must be missed by one of the eight endpoints.
+The corresponding endpoints are distinct and see all nonisolates
+of \(Z\). If a vertex of \(Z\) had four red neighbours in \(Z\),
+the vertex and its neighbours would all be nonisolates. Pairing
+these neighbours with four of the endpoints would give a red fan.
+Thus \(Z\) is sparse, and the matching criterion now lets us take
+\(I\) to be the set of all its isolates.
+
+\parthead{Compulsory leaves.}
+Assume \(\nu(Z)\ge2\). A vertex \(y\in Y\) missing \(i\in I\)
+must be a leaf in \(Y\). Indeed, after reserving two red pairs in
+\(Z\), two red neighbours of \(y\) in \(Y\) would each have at
+least \(t-6-4\ge2\) unused common red choices with \(y\) in \(Z\).
+Write \(v\) for the sole neighbour of \(y\) in \(Y\).
+Then \(i\) sees every member of \(Y\cut\{y,v\}\), since a blue
+edge from \(i\) to one of them could be completed at \(y\) using
+the remaining \(t-2\) vertices of \(Y\cut\{y,v\}\).
+If \(i\) also misses \(v\), then \(v\) is a leaf as well.
+Any four disjoint red edges in \(Y\) must cover a vertex missing
+\(i\), so they must include \(yv\). Distinct isolates give at least
+four distinct leaves covered by every four-edge matching.
+
+Fix a leaf \(u\) with neighbour \(v\). Suppose matchings of size
+\(s\) exist and all cover \(u\). Each contains \(uv\), so deleting
+\(u,v\) leaves a matching of size \(s-1\) but none of size \(s\),
+as the latter would avoid \(u\). No new isolate appears, since
+a second leaf at \(v\) could replace \(u\) in a matching of size
+\(s\). Every surviving compulsory leaf remains compulsory for size
+\(s-1\), since adjoining \(uv\) extends any such matching to size \(s\).
+
+At least four leaves are compulsory at the outset. The first deletion
+removes at most two, so we may take \(s=4\) and then \(s=3\).
+This leaves \(t-3\ge9\) nonisolates with matching number two,
+contradicting Lemma~\ref{sparsecount}.
+
+\parthead{The remaining case.}
+If \(\nu(Z)\le1\), then \(|I|\ge t-4\ge8\).
+All eight endpoints of four red pairs in \(Y\) are needed to miss
+distinct isolates. Any nonisolate in \(Z\) would see the four pairs,
+and if all vertices are isolated, \(t>8\) endpoints are needed.
+This is the final contradiction.
+\end{proof}
+
+\subsection{A matching exchange}
+
+\begin{lemma}\label{pivot}
+Let \(S\) be a sparse set of order \(t\) and \(xv\) a red edge
+outside \(S\). If \(x\) sees every nonisolate of \(S\) and
+\(v\) sees at least five vertices of \(S\), then \(S\) has an
+isolate and \(x\) misses every isolate of \(S\).
+\end{lemma}
+\begin{proof}
+Lemma~\ref{iso} gives at least \(t-3\ge9\) nonisolates.
+Thus \(\nu(S)\ge3\) by Lemma~\ref{sparsecount}, and equality
+holds since \(x\) cannot see four red pairs.
+
+At most four vertices of \(S\) are covered by every maximum red
+matching. To see this, fix a matching of size three. At least three
+uncovered vertices are nonisolated. Each matching edge has at most
+two incident red edges to uncovered vertices, so at least two
+matching edges can each be exchanged for an edge to an uncovered
+vertex. These exchanges, performed separately, expose different
+vertices of the matching.
+
+Every common red neighbour of \(x,v\) in \(S\) must be covered by
+every such matching, or it could be paired with \(v\) to give a red
+fan at \(x\). There are therefore at most four common red neighbours.
+Since \(v\) sees at least five vertices, it sees an isolate.
+If it missed any isolate, the matching criterion in Lemma~\ref{iso}
+would force it to see every nonisolate, giving more than four common
+red neighbours. Hence \(v\) sees all isolates and \(x\) misses all
+of them, as none is covered by a matching.
+\end{proof}
+
+\subsection{Excluding large blue cliques}
+
+The following argument will be used twice, first with \(s=2\)
+and then with \(s=3\). Let \(X\) be a blue clique of order
+\(k=t-s\), and set
+\begin{equation}\label{LH}
+ T=V\cut X,\qquad L=\{z\in T:r_X(z)\le3\},\qquad H=T\cut L .
+\end{equation}
+
+\begin{lemma}\label{rectfour}
+With the notation of \eqref{LH}, if \(s\in\{2,3\}\) and
+\(\delta\ge t+s-4\), then \(H\) is sparse
+and \(r_X(z)\ge t-6\) for every \(z\in H\).
+\end{lemma}
+\begin{proof}
+Each \(x\in X\) misses at most \(|T|-\delta\le5\) vertices of \(T\).
+Any \(s\) vertices of \(T\) miss at most \(s+1\) common vertices
+in \(X\). Otherwise, adjoining the \(s\) vertices to \(X\) gives a
+\(t\)-set with \(s+2\ge4\) isolates. After any two deletions, match
+the remaining added vertices in blue into the at least \(s\)
+surviving isolates and pair the remaining clique vertices.
+This contradicts Lemma~\ref{iso}.
+
+Fix \(z\in H\), let \(P=\rN(z)\cap X\), \(Q=\rN(z)\cap T\)
+and suppose \(|Q|\ge4\). For the blue rectangle \(A\times D\)
+from \eqref{rect} we have
+\[
+ a+b\ge t+s-7,\qquad b\le5,\qquad a\ge s .
+\]
+Suppose \(b\ge s\). The bound on common blue neighbours gives \(a\le s+1\)
+and hence \(b\ge t-8\ge4\).
+Fix \(x\in A\). The set \(D\) is a red clique. Indeed a blue edge
+in \(D\), together with \(s-1\) more vertices of \(D\) matched to
+\(A\cut\{x\}\) in blue, would leave an even number of vertices of
+\(X\cut\{x\}\) to be paired for a blue fan at \(x\).
+
+A blue matching of size \(s+1\) from \(D\) to \(X\cut\{x\}\)
+would also give a blue fan at \(x\). Applying K\H{o}nig's theorem
+in blue gives a red rectangle \(D'\times X'\) with \(D'\subseteq D\),
+\(X'\subseteq X\cut\{x\}\), and \(|D'|+|X'|\ge b+k-1-s\).
+Since \(b>s\), \(D'\) is nonempty and \(X'\) avoids \(A\).
+It follows that
+\[
+ |D'|\ge a+b-s-1\ge4,\qquad |X'|\ge k-s-1\ge5 .
+\]
+Choose four members of \(D'\). If one sees a vertex \(p\in P\),
+centre a red fan at that member, pair \(z\) to \(p\), and match
+the other three into \(X'\cut\{p\}\). Otherwise the four all miss
+\(P\), so \(4\le|P|\le s+1\). Hence \(s=3\), \(|P|=4\) and
+\(|Q|\ge t-5\ge7\). Each vertex of \(P\) sees at least two of \(Q\)
+since it misses at most five of \(T\). These choices avoid the four
+selected vertices. Two disjoint edges from \(P\) to \(Q\) and two
+red pairs among the four give a red fan at \(z\).
+
+We conclude \(b\le s-1\), so \(r_X(z)\ge a\ge t-6\).
+This lower bound on \(r_X(z)\) holds also if \(|Q|<4\), by the
+degree hypothesis. Since \(2(t-6)>k\), no member of \(D\) lies
+in \(H\). Thus \(r_H(z)\le |Q|-b\le3\) in the rectangle case,
+and \(r_H(z)\le3\) otherwise.
+\end{proof}
+
+\begin{lemma}\label{cl4}
+We have \(\omega\le t-4\) and \(\delta\ge t-1\).
+\end{lemma}
+\begin{proof}
+If \(s=2\), the degree hypothesis of Lemma~\ref{rectfour} holds.
+Two members of \(L\) would miss at least \(k-6\ge4\) common vertices
+in \(X\), exceeding the bound \(s+1\) in its proof. Thus
+\(|L|\le1\) and \(|H|\ge t+2\), contradicting Lemma~\ref{two}.
+This excludes every blue clique of order at least \(t-2\).
+Lemma~\ref{barrier} with \(j=2\) now gives \(\delta\ge t-1\).
+
+Suppose \(s=3\). By Lemma~\ref{rectfour}, \(H\) is again sparse.
+Lemma~\ref{two} implies \(|L|\ge3\). Each vertex of \(L\) sees a
+member of \(X\), or we obtain the excluded clique of order \(t-2\).
+Each \(x\in X\) misses at most three members of \(L\), since four
+could be matched in blue into \(X\cut\{x\}\), with at least
+\(k-4\ge5\) choices each. Hence \((k-3)|L|\le3k\), so \(|L|\le4\).
+Put \(Z=X\cup L\).
+
+\parthead{Case 1. Three vertices in \(L\).}
+Now \(|Z|=t\) and \(|H|=t+1\). Any two deletions from \(Z\) leave
+a blue perfect matching. Match the remaining vertices of \(L\) into
+\(X\) in blue, with at least \(k-2-3\ge4\) choices each, and pair the
+rest. By Lemma~\ref{iso}, at least \(k-3\ge6\) vertices of \(X\) see
+a vertex of \(L\). Hall's theorem gives a red matching of \(L\) into
+\(X\). Indeed each member has a choice, and two with just one choice
+between them would together with the third see at most four vertices.
+Among the \(k-3\) unmatched vertices of \(X\) choose \(z\) with
+\(r_Z(z)\le1\). This is possible because at most \(3\cdot3-3=6\)
+red incidences from \(L\) remain after the matching.
+
+We claim that every \(y\in H\) missing \(z\) misses at least four
+members of \(Z\). Write \(d=r_H(y)\) and \(W=\bN(y)\cap Z\), so
+\(1\le d\le3\) by Lemma~\ref{sparsecount}. If \(|W|\le d\),
+at most \(d-1\) of the three red matching edges meet \(W\), since
+\(z\in W\) is unmatched. Reserve \(4-d\) edges avoiding \(W\).
+Each red neighbour of \(y\) in \(H\) has at least
+\[
+ (t-1)-3-d-2(4-d)=t-12+d\ge d
+\]
+unused red choices in \(Z\cut W\). This gives a red fan at \(y\),
+so \(|W|\ge d+1\).
+
+If \(d\le2\), a blue edge of \(W\) could be completed at \(y\)
+using \(t-2\) of the \(t-d\) blue neighbours of \(y\) in \(H\).
+Thus \(W\) is a red clique containing \(z\), forcing \(|W|=2\)
+and \(d=1\). Every member of \(W\) sees all of
+\(\bN(y)\cap H\), since a blue edge between the two sets could
+again be completed at \(y\). These \(t-1\) vertices contain three
+red pairs. Indeed \(\nu(H)\ge4\), and deleting the leaf \(y\)
+and its neighbour loses at most one matching edge.
+At one member of \(W\), take the three pairs and match the other
+member to a free vertex. This gives a red fan. Therefore \(d=3\),
+which proves the claim.
+
+Since \(\nu(H)\ge4\), the vertex \(z\) misses at least one member
+of \(H\). If \(r_Z(z)=1\), let \(v\in L\) be its red neighbour.
+In this case \(z\) misses at least two members of \(H\). Otherwise
+let \(y\) be the unique miss and put \(S=H\cut\{y\}\).
+Then \(z\) sees all of \(S\) and \(v\) sees at least
+\(\delta-5-1\ge5\) vertices of \(S\), contrary to Lemma~\ref{pivot}.
+
+Choose \(1+r_Z(z)\) blue neighbours of \(z\) in \(H\).
+By the claim each has at least \(4-1-r_Z(z)\ge2\) blue choices
+in \(\bN(z)\cap Z\). Match them into that set in blue.
+If \(r_Z(z)=0\), at most three remaining members of \(L\) each
+have at least \(k-2-3\ge4\) blue choices in the unused clique.
+If \(r_Z(z)=1\), the red neighbour \(v\) is excluded, and at most
+two such members each have at least \(k-3-3\ge3\) choices.
+Match these vertices, then pair the rest of the clique.
+This completes a blue fan at \(z\).
+
+\parthead{Case 2. Four vertices in \(L\).}
+Here \(|H|=t\) and \(|Z|=t+1\). Each \(x\in X\) sees a member of
+\(L\). Since \(e_R(X,L)\le12\), at least \(2k-12\ge6\) vertices
+of \(X\) see exactly one. Fix such an \(x\) and its red neighbour
+\(v\in L\). Any \(z\in H\) missing \(x\) sees all of
+\(Z\cut\{x,v\}\). A blue edge from \(z\) to this set would
+complete a blue fan at \(x\), by matching up to three remaining
+members of \(L\) into \(X\) as in Case~1.
+
+The other three members of \(L\) have a red matching into
+\(X\cut\{x\}\). Each has a choice and together they see at least
+\(k-3\) vertices, since \(v\) sees at most three. The same Hall
+argument as in Case~1 applies. A red neighbour of \(z\) in \(H\)
+would see at least \(t-7>3\) members of \(X\cut\{x\}\) by
+Lemma~\ref{rectfour}, giving a fourth pair at \(z\).
+Thus any such \(z\) is an isolate of \(H\).
+
+It follows that \(x\) sees every nonisolate of \(H\), and \(v\)
+sees at least \(\delta-6\ge5\) members of \(H\).
+Lemma~\ref{pivot} implies that \(H\) has an isolate and every
+one of the at least six choices of \(x\) misses it. An isolate
+of \(H\) misses at most \(t+1-\delta\le2\) outside vertices,
+a contradiction.
+\end{proof}
+
+\section{Reversing the two centres}\label{sec:reverse}
+
+The only degree still to exclude for \(m=4\) is \(t-1\). In this
+case the last estimate in Lemma~\ref{barrier} is an equality.
+It leaves three possible structures in a blue neighbourhood.
+A symmetric common-neighbour count allows us to apply the same
+description with the roles of two vertices interchanged.
+
+\subsection{Equality in the neighbourhood bound}
+
+Suppose \(r_V(x)=t-1\) and put \(T=\rN(x)\).
+Apply the proof of Lemma~\ref{barrier} with \(j=1\) to all \(t+1\)
+vertices of \(\bN(x)\). Keep \(A,a,C,c,U,u\) from that proof.
+Let \(W=\bN(x)\cut(A\cup U)\) and \(w=|W|=c+u\).
+In particular, all edges between \(W\) and \(U\) are red.
+
+\begin{lemma}\label{rows}
+The sets \(A,W,U\) have one of the three forms in Table~\ref{tab:rows}.
+In each row the last column lists the nontrivial components of
+\(R[U]\).
+\end{lemma}
+
+\begin{table}[htbp]
+\centering
+\caption{The blue neighbourhood of a vertex of red degree \(t-1\).}
+\label{tab:rows}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Case & \(a\) & \(w\) & \(R[W]\) & \(|U|\) & Nontrivial part of \(R[U]\)\\
+\midrule
+I   & 1 & 3 & \(K_3\)     & \(t-3\) & \(K_3\)\\
+II  & 2 & 4 & \(K_4\)     & \(t-5\) & \(\varnothing\)\\
+III & 0 & 6 & \(K_{3,3}\) & \(t-5\) & \(\varnothing\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Lemma~\ref{cl4} forces equality throughout \eqref{largeclique}, so
+\[
+ u=a+c,\qquad \nu(U)=3-u,\qquad
+ \alpha(R[U])=|U|-2\nu(U)=t-5 .
+\]
+The equality for the independence number holds because every blue
+clique in \(U\) extends by \(x\).
+
+If \(c>1\), equality in \(u\ge(a+1)c\ge a+c\) gives \(a=0\) and
+\(u=c\le3\). There are exactly three components after deletion,
+all odd, so the two small ones are triples and \(\nu(U)=0\).
+Neither triple contains a red edge. At an endpoint of such an edge
+we could match its partner and the three vertices of the other
+triple into \(U\) in red. This gives Case~III.
+
+If \(c=1\), then \(u=a+1\) and the \(w=a+2\) small components
+are singletons. Thus \(R[W]=K_w\), \(\nu(U)=4-w\) and \(2\le w\le4\).
+By equality in the independence bound after \eqref{tb}, \(R[U]\)
+is a disjoint union of odd cliques. If \(w=2\), a matching number
+of two allows only one \(K_5\) or two triangles apart from isolates.
+Then \(U\cup\{x\}\) has order \(t\), maximum red degree at most four
+and at least \(t-6\) isolates, contrary to Lemma~\ref{iso}.
+The two remaining values of \(w\) give Cases~I and~II.
+\end{proof}
+
+\subsection{Red neighbours outside the two sets}
+
+\begin{lemma}\label{external}
+Every \(z\in W\) has red degree \(t-1\). In Case~I it has no red
+neighbour outside \(W\cup U\). In Cases~II and~III it has exactly
+one such neighbour, which belongs to \(T\) and misses all of \(U\).
+\end{lemma}
+\begin{proof}
+Fix \(z\in W\). Any red neighbour outside \(W\cup U\) misses all
+of \(U\). Indeed, if it saw \(p\in U\), reserve that pair.
+In Case~I take a red edge of the triangle in \(U\) avoiding \(p\)
+and match the two red neighbours of \(z\) in \(W\) into the unused
+vertices of \(U\). In the other cases match its three red neighbours
+in \(W\) into \(U\cut\{p\}\). Either way we obtain a red fan at \(z\).
+No such additional neighbour belongs to \(A\), since it would form
+a blue clique of order \(t-3\) with \(x\) and a blue \((t-5)\)-clique
+in \(U\). All additional neighbours therefore belong to \(T\).
+
+In Cases~II and~III the degree of \(z\) in \(W\cup U\) is \(t-2\),
+so there is an additional neighbour. Two would have to miss each
+other, since a red edge between them could be combined with three
+red pairs from \(W\) into \(U\) at \(z\). But then they would extend
+the blue clique \(U\) to order \(t-3\), contrary to Lemma~\ref{cl4}.
+
+Consider Case~I. At most one vertex in \(T\) sees a member of \(W\).
+Two such vertices with \(U\cup\{x\}\) would give a \(t\)-set of
+maximum red degree at most two and at least \(t-6\) isolates,
+contrary to Lemma~\ref{iso}. Suppose there is one, say \(\ell\),
+and put \(T'=T\cut\{\ell\}\). Since \(\ell\) misses \(U\), it sees
+at least \((t-1)-1-3-1=t-6\) vertices of \(T'\), allowing for
+\(x,W,A\).
+
+We show that one vertex can be deleted from \(T'\) to leave at most
+five nonisolates. If \(\nu(T')=3\), every such matching covers all
+red neighbours of \(\ell\) in \(T'\), since \(\nu(T)\le3\).
+There are at least six such neighbours, so the same six vertices
+are covered by every three-edge matching. Every edge lies among
+the six. An edge disjoint from them would enlarge the matching,
+and one meeting them in one vertex would allow an exchange exposing
+a compulsory vertex. Delete one of the six.
+
+If \(\nu(T')\le2\), adjoining any member of \(W\) to a blue clique
+of \(T'\) gives \(\alpha(R[T'])\le t-5\). Since \(|T'|=t-2\),
+the deletion set in \eqref{tb} has size at most one.
+If it has size one, the remaining components have total
+\(\sum_C\lfloor |C|/2\rfloor\le1\), so at most three vertices
+are nonisolated. If it is empty, there are at most six nonisolates,
+as \(j\le3\lfloor j/2\rfloor\) for \(j\ge2\).
+Delete a nonisolate if one exists, or any vertex otherwise.
+
+In all cases, the remaining \(t-3\) vertices together with \(W\)
+have maximum red degree at most four and at least \(t-8\ge4\)
+isolates, contradicting Lemma~\ref{iso}.
+Thus in Case~I there is no additional neighbour and the degree of
+\(z\) is \((t-3)+2=t-1\).
+\end{proof}
+
+\subsection{The reversal}
+
+\begin{lemma}\label{reverse}
+For \(m=4\) we have \(\delta\ge t\).
+\end{lemma}
+\begin{proof}
+Suppose \(r_V(x)=t-1\). For \(v\in\bN(x)\) define
+\(c_B(x,v)=|\bN(x)\cap\bN(v)|\). This is the blue degree of \(v\)
+inside \(\bN(x)\). It is at least three for \(v\in A\), since all
+edges from \(A\) to \(W\) are blue by Lemma~\ref{external}.
+It is at least \(t-6\) for \(v\in U\). For \(v\in W\) it is one
+in Case~I and two in Cases~II and~III. Thus
+\[
+ W=\{v\in\bN(x):c_B(x,v)\le2\}.
+\]
+
+Fix \(z\in W\). Lemma~\ref{external} gives \(r_V(z)=t-1\),
+so Lemma~\ref{rows} applies with centre \(z\). By symmetry of \(c_B\),
+the vertex \(x\) belongs to the new set \(W'\), and the reversal
+preserves Case~I or the pair of Cases~II and~III.
+All edges from \(x\) to the new large component \(U'\) are red,
+so \(U'\subseteq T\) and \(U'\cap U=\varnothing\).
+
+In Case~I, all edges from \(W\) to \(T\) are blue.
+Thus \(U'\cup W\) is a \(t\)-set with just two red triangles
+and isolates, contrary to Lemma~\ref{iso}.
+In Cases~II and~III, the sole additional red neighbour \(\ell\)
+of \(z\) is the unique common red neighbour of \(x,z\).
+After reversal it is the same vertex, so it misses both \(U\) and
+\(U'\). Hence
+\[
+ r_V(\ell)\le2t-2(t-5)=10<t-1,
+\]
+contradicting Lemma~\ref{cl4}.
+\end{proof}
+
+\subsection{A matching after two deletions}
+
+\begin{lemma}\label{regular}
+For \(m=4\), every seven vertices span at least two blue edges.
+If \(Y\subseteq\rN(x)\) has even order at least ten and every
+component of \(R[Y]\) has order at most seven, then \(B[Y]\)
+has a perfect matching.
+\end{lemma}
+\begin{proof}
+Suppose seven vertices \(S\) span at most one blue edge.
+Fix five vertices of \(S\) seeing all the others in \(S\).
+Call an outside vertex rich if it sees at least three members of
+\(S\). Each of the five sees at most one rich vertex. Otherwise
+at this centre we could match two rich vertices to distinct partners
+in \(S\) and then pair the remaining four vertices in red, since
+at most one blue edge is present. Counting red edges leaving \(S\)
+gives
+\[
+ 7(t-6)\le e_R(S,V\cut S)\le 2(2t-6)+5 ,
+\]
+which is impossible for \(t\ge12\). The lower bound uses
+Lemma~\ref{reverse}. For the upper bound each outside vertex
+contributes at most two edges apart from the edges from rich vertices
+to the five chosen vertices.
+
+Now any six vertices of \(\rN(x)\) span at least two blue edges,
+by adjoining \(x\). Any seven contain two disjoint blue edges.
+Otherwise the blue edges are contained in a star or a triangle,
+and removing a suitable vertex leaves six spanning at most one.
+Write \(|Y|=2b\). If the largest red component has order at most
+\(b\), pair across components by the multipartite matching formula
+in Lemma~\ref{barrier}. Otherwise its order \(j\) is six or seven
+and \(j-b\le2\). Take \(j-b\) disjoint blue edges inside this
+component, using the six- and seven-vertex observations.
+The numbers left inside and outside it are now both \(2b-j\).
+Pairing across completes the matching.
+\end{proof}
+
+\section{Forcing the partition and proving Theorem~\ref{main}}\label{sec:split}
+
+For every \(m\ge4\), Proposition~\ref{part} requires only order
+and minimum degree conditions on an \(F_m\)-free graph. It suffices
+for the Ramsey proof when \(m\ge5\). For \(m=4\) we also use the
+blue graph to bound internal red degrees by two, even at \(t=12\).
+
+\begin{proposition}\label{part}
+Let \(k=m-1\ge3\). Suppose that \(G\) is an \(F_m\)-free graph
+of order \(N\ge2m+1\) with minimum degree at least an integer \(D\)
+satisfying
+\begin{equation}\label{conditions}
+ 3D-N\ge4k,\qquad 5D-2N>3k .
+\end{equation}
+Then \(V(G)\) has a partition into two nonempty sets, each inducing
+a graph of maximum degree at most \(k\).
+\end{proposition}
+
+Erd\H{o}s, F\"uredi, Gould and Gunderson
+\cite[Lemma~5.1]{efgg} obtained such a partition, with additional
+bounds on the matching numbers inside the parts, under the hypotheses
+\(N\ge24m^2\), \(\delta(G)>N/2-m\) and \(\Delta(G)>N/2\).
+At the Ramsey threshold our order is \(2m(m-1)+1\), below that
+range. We shall construct the two parts from intersections of subsets
+of neighbourhoods.
+
+\subsection{A degree gap}
+
+\begin{lemma}\label{gap}
+Under the hypotheses of Proposition~\ref{part}, we have \(D>3k\).
+Only the first inequality in \eqref{conditions} is needed.
+\end{lemma}
+\begin{proof}
+Since \(N\ge2k+3\) and \(3D\ge N+4k\), we have \(D\ge2k+1\).
+If \(D\le2k+2\), the maximum degree of the complement is at most
+\(N-1-D\le2D-4k-1\le3\).
+Some vertex has at least \(2k+2\) neighbours. This is immediate
+when \(D=2k+2\). When \(D=2k+1\), we have \(N=2k+3\) and the
+complement is a matching with at least one isolated vertex.
+Among \(2k+2\) neighbours of this vertex, the minimum degree is
+at least \(2k-2\ge k+1\). Dirac's theorem gives a perfect matching,
+contrary to the absence of \(F_m\).
+
+Suppose \(2k+3\le D\le3k\). At any \(x\) use \eqref{tb} in
+\(G[N_G(x)]\), whose matching number is at most \(k\).
+Delete a set \(A_x\) of size \(a_x\), write \(S_x=N_G(x)\cut A_x\)
+and put \(j=k-a_x\). Summing over the components \(C\) of \(G[S_x]\)
+gives
+\[
+ \sum_C\lfloor |C|/2\rfloor\le j,\qquad
+ \delta(G[S_x])\ge D+|S_x|-N\ge4k-D-a_x\ge j .
+\]
+If \(j>0\), every component has order at least \(j+1\) and contributes
+at least \(j/2\) to the sum. At most two components are possible, so
+\(|S_x|\le2j+2<D-a_x\), a contradiction. Hence \(a_x=k\) and
+\(S_x\) is independent. It follows that
+\[
+ D-k\le |S_x|\le N-D\le2D-4k\le D-k .
+\]
+All inequalities are equalities at every vertex. Thus \(N=5k\),
+\(G\) is \(3k\)-regular and each \(S_x\) has size \(2k\) and is
+complete to its complement. For \(y\in S_x\), the sets \(S_y,S_x\)
+are disjoint. A vertex outside both has degree at least \(4k\),
+a contradiction.
+\end{proof}
+
+\subsection{Separating the retained neighbourhoods}
+
+We now work in either of two settings.
+\begin{enumerate}
+\item[\rm (a)] \(G,N,D\) satisfy Proposition~\ref{part}. Put \(q=m\).
+\item[\rm (b)] \(G=R\) is the red graph of the assumed colouring
+with \(m=4\), \(N=2t+1\), \(D=t\) and \(q=3\).
+Here \(\delta(G)\ge D\) by Lemma~\ref{reverse}.
+\end{enumerate}
+The distinction matters already at \(m=4\), \(t=12\). Then
+\(3D-N=11\) falls short of \(4k=12\), and Lemma~\ref{cutlem}(iii)
+requires internal degrees at most two. In (b) the blue graph supplies
+the extra information needed for both purposes.
+
+In both settings \(G\) is \(F_m\)-free and \(k=m-1\).
+Write \(N_x=N_G(x)\) and \(c(x,y)=|N_x\cap N_y|\).
+At each \(x\) choose a deletion set \(A_x\) from \eqref{tb}
+in \(G[N_x]\). With \(C\) ranging over the components of \(G[S_x]\),
+we have
+\begin{equation}\label{retained}
+ a_x=|A_x|,\qquad S_x=N_x\cut A_x,\qquad
+ \sum_C\lfloor |C|/2\rfloor\le k-a_x .
+\end{equation}
+Call \(S_x\) the retained neighbourhood of \(x\) and write \(x\to y\)
+if \(y\in S_x\). The relation need not be symmetric. Zhu et al.\
+\cite[Observation~1, Eq.~(3.1)]{zhu} give \eqref{retained}.
+The component count in their proof of Lemma~1(i) also yields
+\eqref{arc} below. The threshold for their heavy edges is \(2k+1\)
+in our notation. We compare \eqref{arc} with the lower bound
+\eqref{internal} for edges inside \(S_x\) to show that one arc
+\(x\to y\) with \(c(x,y)\ge2k-1\) forces a pair of such arcs in
+opposite directions. We then exclude such a pair.
+
+\begin{lemma}\label{sep}
+In both settings \(a_x\le q-1\) for all \(x\). If \(x\to y\), then
+\(S_x\cap S_y=\varnothing\). Moreover \(\Delta(G[S_x])\le q-1\).
+\end{lemma}
+\begin{proof}
+The bound on \(a_x\) follows from \eqref{retained} in (a).
+In (b), the independence bound after \eqref{tb} gives
+\(t-6+a_x\le\alpha(G[N_x])\le\omega\le t-4\), whence \(a_x\le2\).
+
+\parthead{Local bounds.}
+Every component in \eqref{retained} has order at most \(2(k-a_x)+1\).
+For \(x\to y\), only \(A_x\) and the component of \(y\) can contribute
+to the common neighbours of \(x,y\). The vertex \(y\) itself does
+not contribute, so
+\begin{equation}\label{arc}
+ x\to y\quad\Longrightarrow\quad c(x,y)\le2k-a_x .
+\end{equation}
+If \(yz\in E(G[S_x])\), then \(y,z\) belong to one component. Set
+\(b=|N_x\cap(N_y\cup N_z)|\). Counting \(N_x\cup N_y\cup N_z\)
+gives
+\[
+ b\le 2k+1-a_x,\qquad c(y,z)\ge 3D-N-b .
+\]
+We claim that
+\begin{equation}\label{internal}
+ yz\in E(G[S_x])\quad\Longrightarrow\quad c(y,z)\ge2k-1 .
+\end{equation}
+In (a) this follows from \(3D-N\ge4k\).
+In (b) we have \(b\le6\) if \(a_x>0\). If \(a_x=0\), all components
+have order at most seven. A component of order at least four would
+leave at most eight nonisolates in total. Indeed a component of order
+four or five leaves at most one unit in the sum in \eqref{retained},
+and a larger component uses all three units. Any \(t\) vertices of
+\(S_x=N_x\) would then have at least four isolates. After any two
+deletions Lemma~\ref{regular} would give a blue perfect matching,
+contrary to Lemma~\ref{iso}. Thus every component has order at most
+three when \(a_x=0\). Again \(b\le6\), giving \(c(y,z)\ge t-7\ge5\).
+
+\parthead{Forcing a mutual pair.}
+Call an arc \(x\to y\) heavy if \(c(x,y)\ge2k-1\).
+For such an arc, \eqref{arc} gives \(a_x\le1\), and
+\[
+ W=S_x\cap S_y,\qquad |W|\ge2k-1-a_x-a_y\ge k-2>0 .
+\]
+Every \(z\in W\) gives a heavy arc \(y\to z\), since \(yz\)
+lies inside \(S_x\). Thus \(a_y\le1\) as well and
+\(|W|\ge2k-3\ge3\). If any heavy arcs exist, some two are mutual.
+Indeed, on the set of their heads every vertex sends at least
+three heavy arcs to other heads. Without a mutual pair every
+incoming heavy arc at \(y\) would start in \(A_y\), giving indegree
+at most one. Summing indegrees and outdegrees gives a contradiction.
+
+\parthead{Excluding the mutual pair.}
+Fix mutual heavy arcs \(x\to y\), \(y\to x\). Put \(P=N_x\cap N_y\)
+and \(c=|P|\). Let \(U_x\) be the union of \(A_x\) and the component
+of \(y\) in \(G[S_x]\). It contains \(P\), has order at most
+\(2k+1-a_x\), and contains \(N_x\cap N_z\) for every \(z\in W\),
+since \(z\) is adjacent to \(y\) inside \(S_x\).
+Define \(U_y\) symmetrically. All the sets \(N_z\), \(z\in W\),
+are contained in a single set
+\[
+ J=\bigl(V(G)\cut(N_x\cup N_y)\bigr)\cup U_x\cup U_y .
+\]
+As \(P\subseteq U_x\cap U_y\), we obtain
+\[
+ |J|\le N-2D+c+2(2k+1)-c=N-2D+4k+2 .
+\]
+Two distinct vertices of \(W\) therefore have at least
+\(2D-|J|\ge4D-N-4k-2\) common neighbours.
+In (a) this is at least \(D-2>2k\) by Lemma~\ref{gap},
+and in (b) it is at least \(2t-15>2k\).
+By \eqref{arc}, every neighbour in \(W\) of \(z\in W\) belongs
+to \(A_z\), and \(a_z\le1\) since \(z\) is a head.
+
+On the other hand, \(xz\) is internal to \(S_y\), so
+\(c(x,z)\ge2k-1\). Intersect \(P\) and \(N_x\cap N_z\) inside
+\(U_x\), then discard \(A_x\cup A_y\). This gives
+\[
+ |N_z\cap W|\ge c+c(x,z)-|U_x|-a_x-a_y
+ \ge c-2-a_y\ge2 ,
+\]
+a contradiction. Thus no heavy arc exists.
+
+By \eqref{internal}, no edge internal to \(S_x\) is retained in
+either direction. If \(x\to y\) and \(z\in S_x\cap S_y\), the edge
+\(yz\) violates this assertion. In addition, every internal neighbour
+of \(y\in S_x\) belongs to \(A_y\), proving the degree bound.
+\end{proof}
+
+
+\subsection{A majority intersection}
+
+Put \(r=D-k\) and \(d_x=|S_x|-r\ge k-a_x\ge0\).
+The two quantities
+\[
+ \alpha=3r-N,\qquad \beta=2r+D-N
+\]
+satisfy
+\begin{equation}\label{ab}
+ \alpha\ge q-1,\qquad \beta\ge2q-2,\qquad 2\beta-r\ge1 .
+\end{equation}
+In (a) this follows from \eqref{conditions}, since
+\(\alpha=3D-N-3k\), \(\beta=3D-N-2k\) and
+\(2\beta-r=5D-2N-3k\). In (b) the three left-hand sides are
+\(t-10,t-7,t-11\), respectively.
+
+\begin{lemma}\label{major}
+If \(I=S_x\cap S_y\) is nonempty, write \(w=|I|\) and
+\(d=d_x+d_y\). Then
+\[
+ w\ge\beta,\qquad 2w>r+d.
+\]
+Moreover, \(w>\beta\) whenever \(d>0\).
+\end{lemma}
+\begin{proof}
+First, \(e(G[S_x])\le q(k-a_x)\le qd_x\). Indeed, a component
+of order \(j\le q\) has at most \(\binom j2\le q\lfloor j/2\rfloor\)
+edges. For \(j>q\), Lemma~\ref{sep} bounds its edge count by
+\(j(q-1)/2\le q\lfloor j/2\rfloor\). Sum over \eqref{retained}.
+
+For any \(u\in I\), Lemma~\ref{sep} makes \(S_u\) disjoint from
+\(S_x\cup S_y\). Since \(|S_u|\ge r\), we have
+\(N\ge r+2r+d-w\). Also \(u\) has at least
+\(D-N+|S_x\cup S_y|=\beta+d-w\) neighbours in the union.
+Summing over \(u\in I\) counts an edge twice only when it lies
+in both induced graphs. It follows that
+\begin{equation}\label{over}
+ w\ge\alpha+d,\qquad
+ w(\beta+d-w)\le e(G[S_x])+e(G[S_y])\le qd .
+\end{equation}
+
+Rearranging \eqref{over} gives \(w(w-\beta)\ge(w-q)d\).
+For \(d=0\) this gives \(w\ge\beta\). For \(d>0\) we have
+\(w\ge q\), hence \(w\ge\beta\ge2q-2>q\), and the same inequality
+now gives \(w>\beta\).
+
+Suppose \(2w\le r+d\). Then \(2(\beta+d-w)\ge1+d\) by
+\eqref{ab}, so \(w(d+1)\le2qd\). Thus \(d>0\) and \(w<2q\).
+Since \(w>\beta\ge2q-2\), this forces \(w=2q-1\).
+Then \(w(d+1)\le2qd\) gives \(d\ge2q-1\),
+whereas \(w\ge q-1+d\) gives \(d\le q\), a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{part} and its variant in (b)]
+Declare \(x\sim y\) when \(S_x\cap S_y\ne\varnothing\).
+Lemma~\ref{major} shows that two intersecting sets overlap in
+more than half of each, since \(|S_x|,|S_y|\le r+d\).
+Thus if two sets meet a third, they meet one another. As each
+set is nonempty, \(\sim\) is an equivalence relation.
+Three classes would give three disjoint sets of order at least \(r\),
+contrary to \(3r>N\). Lemma~\ref{sep} gives \(x\not\sim y\) for
+every \(y\in S_x\), so there are exactly two classes.
+All neighbours of \(x\) in its own class belong to \(A_x\).
+The internal maximum degrees are therefore at most \(q-1\),
+which is \(k\) in (a) and two in (b).
+\end{proof}
+
+\subsection{Completion of the Ramsey argument}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Section~\ref{sec:forest} and the two blue cliques give the required
+lower bounds. For the upper bound consider the assumed colouring
+from Section~\ref{sec:match}. If \(m\ge5\), Lemma~\ref{floor5}
+gives \(\delta\ge D=t+4-m\). With \(N=2t+1\) and \(k=m-1\),
+\begin{align*}
+ 3D-N-4k &=t+15-7m\ge(m-3)(m-5)\ge0,\\
+ 5D-2N-3k &=t+21-8m\ge(m-4)(m-5)+1>0 .
+\end{align*}
+Proposition~\ref{part} gives two sparse parts, contradicting
+Lemma~\ref{cutlem}(i). For \(m=4\) the partition in setting (b)
+has internal maximum red degrees at most two, contrary to
+Lemma~\ref{cutlem}(iii). This includes \(t=12\), when \(N=25\).
+\end{proof}
+
+\section{Recovering the partition from common neighbours}\label{sec:recover}
+
+For Theorem~\ref{main} it was enough to find the two parts.
+We now return to the uncoloured graph \(G\) of Proposition~\ref{part}.
+We show how to recover the partition without choosing the sets \(A_x\).
+Throughout this section \(c(x,y)=|N_G(x)\cap N_G(y)|\), so
+\(c(x,x)=\deg_G(x)\).
+
+Call a partition into two nonempty parts \emph{admissible} if
+each part induces a graph of maximum degree at most \(k=m-1\).
+Form an auxiliary graph \(H\) on \(V(G)\) by joining distinct
+vertices \(x,y\) whenever \(c(x,y)\ge2k+1\), whether or not
+\(xy\in E(G)\). This is the \((2k+1)\)-row graph of the adjacency
+matrix of \(G\) in the terminology of Eoh et al.\
+\cite[Definition~2.1]{eoh}.
+
+\begin{theorem}\label{recover}
+Under the hypotheses of Proposition~\ref{part}, there is a unique
+admissible partition up to interchanging the parts. Its parts are
+the two connected components of \(H\), and each component has
+diameter at most two. Equivalently, \(x,y\) belong to the same
+part precisely when some \(z\in V(G)\) satisfies
+\begin{equation}\label{test}
+ c(x,z)\ge2k+1,\qquad c(y,z)\ge2k+1 .
+\end{equation}
+Here \(z\) may be \(x\) or \(y\).
+\end{theorem}
+
+Under the hypotheses of Erd\H{o}s et al.\ \cite[Lemma~5.1]{efgg},
+the one-step conclusion already follows from their proof.
+Their Claim~3 gives at least \(2m-1\) common neighbours to two
+vertices in one part, while their inequality~(5) bounds the
+internal degrees by \(m-1\). The issue under \eqref{conditions}
+is the possible equality \(c(x,y)=2m-2\) for vertices in one part.
+
+\begin{proof}[Proof of Theorem~\ref{recover}]
+In any admissible partition, vertices in opposite parts have at
+most \(k\) common neighbours in each part. Thus every edge of \(H\)
+is internal to a part, and \eqref{test} forces \(x,y\) together.
+
+For the converse take \(x,y\) in the same class of the partition
+constructed in Section~\ref{sec:split}. Write \(I=S_x\cap S_y\).
+By Lemma~\ref{major},
+\[
+ c(x,y)\ge |I|\ge\beta=3D-N-2k\ge2k.
+\]
+If \(c(x,y)>2k\), take \(z=x\), since \(c(x,x)\ge D>3k\).
+In particular, if \(3D-N>4k\), each class induces a clique in \(H\).
+
+It remains to treat equality throughout. Then
+\(|I|=c(x,y)=\beta=2k\) and Lemma~\ref{major} forces
+\(d_x=d_y=0\). Both \(S_x\) and \(S_y\) are independent by the
+edge estimate in that lemma, and their union has size
+\(2r-\beta=N-D\). Every member of \(I\) has no neighbours in the
+union and is therefore adjacent to every vertex outside it.
+
+Since \(r=D-k>2k\), choose \(p\in S_x\cut S_y\) and
+\(q\in S_y\cut S_x\). Both lie in the opposite class to \(x,y\),
+so \(S_p\cap S_q\ne\varnothing\). Take \(z\) in this intersection.
+It lies in the class of \(x,y\), outside \(S_x\cup S_y\).
+Thus \(z\) is adjacent to all of \(I\) as well as to \(p,q\).
+The common neighbours of \(x,z\) include \(I\cup\{p\}\), and
+those of \(y,z\) include \(I\cup\{q\}\). This gives \eqref{test}.
+
+Each of the two classes is therefore connected in \(H\) with
+diameter at most two. Every admissible partition must keep each
+class intact. Since both parts must be nonempty, uniqueness follows.
+\end{proof}
+
+At \(3D-N=4k\), Lemma~\ref{gap} and \(5D-2N>3k\) imply
+\(3k<D<5k\), so \(5k+3\le N\le11k-3\).
+For the parameters in the proof of Theorem~\ref{main} with \(m\ge5\),
+equality in the first degree condition occurs only at \((m,n)=(5,10)\).
+The order bound in Proposition~\ref{part} is sharp for uniqueness. The graph \(K_{2m}\) is \(F_m\)-free
+and satisfies both inequalities with \(D=2m-1\), yet every balanced
+bipartition is admissible and \(H\) has no edges.
+
+\subsection{Why a single count can fail}
+
+\begin{proposition}\label{examples}
+For every \(k=m-1\ge4\) there are two graphs satisfying the
+hypotheses of Proposition~\ref{part}, both with
+\(N=8k+3\) and minimum degree \(D=4k+1\).
+Each has nonadjacent vertices \(x,y\) of degree \(D\) with
+\(c(x,y)=2k\). The vertices lie in the same part of the unique
+admissible partition in one graph and in opposite parts in the other.
+\end{proposition}
+\begin{proof}
+In both constructions take parts \(A,B\) of orders \(4k+1,4k+2\),
+respectively. Start with all edges between the parts. We specify
+all internal edges and the cross-edges to delete. The parameters
+give \(3D-N=4k\) and \(5D-2N=4k-1>3k\).
+
+\parthead{The same part.}
+In \(A\) take two disjoint stars with \(k\) leaves each, centred at
+\(x,y\). Split \(B\) into sets \(I,P,Q\) of sizes \(2k,k+1,k+1\).
+Use only edges between \(P,Q\) inside \(B\). Take a star with
+centre in \(P\) and \(k-1\) leaves in \(Q\), and a disjoint star
+with centre in \(Q\) and \(k-1\) leaves in \(P\).
+Join the two remaining vertices of \(P\cup Q\).
+Delete all edges from \(x\) to \(Q\) and from \(y\) to \(P\).
+
+The common neighbours of \(x,y\) are exactly \(I\), and both
+degrees are \(k+2k+(k+1)=D\). All other vertices of \(A\) are adjacent
+to every vertex of \(B\). A vertex of \(B\) losing one cross-edge has at least one
+internal neighbour. Hence the minimum degree is \(D\).
+
+For each of \(x,y\) the neighbours across the partition form an
+independent set, so any matching in its neighbourhood has size at
+most \(k\). For any other vertex of \(A\) the bound is
+\(1+\nu(G[B])=4\le k\). A vertex of \(I\) has neighbourhood
+\(A\), of matching number two. A member of \(P\cup Q\) has at
+most \(k-1\) internal neighbours and is adjacent to at most one
+of the two star centres in \(A\). Its neighbourhood therefore has matching
+number at most \(k\). This graph is \(F_m\)-free.
+
+\parthead{Opposite parts.}
+Put one star with \(k\) leaves in each part, centred at \(x\in A\)
+and \(y\in B\). In \(B\) add a disjoint star \(W\) with \(k-1\)
+leaves. Delete \(xy\), all edges from \(x\) to the \(k\) vertices
+of \(W\), and all edges from \(y\) to a fixed set of \(k-1\)
+isolates of \(G[A]\).
+
+The common neighbours of \(x,y\) are their two sets of leaves.
+Both centres have degree \(D\). Other vertices of \(A\) lose at
+most one cross-edge, and the vertices of \(W\) compensate for their
+one loss by an internal neighbour. Thus the minimum degree is \(D\).
+For each of the three centres, its neighbours on the opposite side
+form an independent set. Every other vertex has at most one internal
+neighbour, and its neighbours on the opposite side induce a graph
+of matching number at most two.
+This graph too is \(F_m\)-free.
+
+The displayed partitions have internal maximum degree \(k\).
+Their uniqueness follows from Theorem~\ref{recover}.
+\end{proof}
+
+For example, at \(m=5\) the two graphs have \(35\) vertices.
+In both, the marked vertices have degree \(17\) and exactly eight
+common neighbours. In the first graph an isolate \(z\) of \(G[A]\)
+has \(c(x,z)=c(y,z)=13\). In the second graph no vertex can
+have at least nine common neighbours with each of \(x,y\).
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean 4 development \cite{source} represents \(F_s\) by a
+centre and \(s\) pairs of leaves. Containment means the existence
+of an injective edge-preserving map. For each order \(N\) the Ramsey
+statement quantifies over all finite simple graphs of that order,
+using complementation for the second colour. In particular, the
+formal statement takes the least order with the required property.
+
+In the namespace \texttt{FanShort}, the declaration \texttt{main}
+establishes Theorem~\ref{main}. The least starting index and the
+value \(25\) are given by \texttt{least\_threshold} and
+\texttt{four\_six\_all}. The declaration \texttt{two\_step\_fan}
+proves existence, uniqueness and the criterion \eqref{test}.
+Proposition~\ref{examples} is \texttt{Boundary.counts\_insufficient}.
+
+Several steps that use classical matching theorems in the text
+are proved by direct matching exchanges and finite counts in Lean.
+
+\section*{Data and code availability}
+The source code, dependency versions, verification commands and
+kernel replay record are available at the fixed revision cited in
+\cite{source}. The same repository contains the earlier preprint
+and the proof notes incorporated into this article. No external
+experimental data are used.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies
+in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of competing interests}
+The author declares no competing interests.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+The author set the research objective and directed the investigation.
+OpenAI Codex (GPT-6) was used extensively for proof discovery, case
+analysis, Lean formalization, literature searches and drafting and
+revising the English and Chinese texts. The author takes responsibility
+for the content of this work.
+
+\begingroup
+\small
+\urlstyle{same}
+\setlength{\bibsep}{0.15\baselineskip plus 1pt minus 1pt}
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{burr}
+S.A. Burr, Ramsey numbers involving graphs with long suspended paths,
+J. London Math. Soc. (2) 24 (1981) 405--413.
+\url{https://doi.org/10.1112/jlms/s2-24.3.405}.
+
+\bibitem{lr}
+Y. Li, C.C. Rousseau, Fan-complete graph Ramsey numbers,
+J. Graph Theory 23 (1996) 413--420.
+\href{https://doi.org/10.1002/(SICI)1097-0118(199612)23:4\%3C413::AID-JGT10\%3E3.0.CO\%3B2-D}{\nolinkurl{https://doi.org/10.1002/(SICI)1097-0118(199612)23:4<413::AID-JGT10>3.0.CO;2-D}}.
+
+\bibitem{linli}
+Q. Lin, Y. Li, On Ramsey numbers of fans, Discrete Appl. Math.
+157 (2009) 191--194.
+\url{https://doi.org/10.1016/j.dam.2008.05.004}.
+
+\bibitem{lld}
+Q. Lin, Y. Li, L. Dong, Ramsey goodness and generalized stars,
+European J. Combin. 31 (2010) 1228--1234.
+\url{https://doi.org/10.1016/j.ejc.2009.10.011}.
+
+\bibitem{zbc}
+Y. Zhang, H. Broersma, Y. Chen, A note on Ramsey numbers for fans,
+Bull. Aust. Math. Soc. 92 (2015) 19--23.
+\url{https://doi.org/10.1017/S0004972715000398}.
+
+\bibitem{zw}
+Q. Zhao, B. Wei, Some exact values on Ramsey numbers related to fans,
+preprint, 2022. \url{https://doi.org/10.48550/arXiv.2211.02338}.
+
+\bibitem{js}
+H. Jiang, Z. Shao, An \(8+9\) gluing computation for the Ramsey
+number \(R(F_3,F_4)\), preprint, 2026.
+\url{https://doi.org/10.48550/arXiv.2610.26109}.
+
+\bibitem{mur}
+Y. Murakami, New values of small Ramsey numbers for fans and
+complete bipartite graphs, preprint, 2026.
+\url{https://doi.org/10.5281/zenodo.23910236}.
+
+\bibitem{near}
+Y. Zhang, Y. Chen, New bounds for Ramsey numbers involving graphs
+with a center, preprint, 2026.
+\url{https://doi.org/10.48550/arXiv.2604.13850}.
+
+\bibitem{mw}
+S. Mi, Y. Wang, The asymptotic diagonal Ramsey number of fans,
+preprint, 2026. \url{https://doi.org/10.48550/arXiv.2612.12879}.
+
+\bibitem{diestel}
+R. Diestel, Graph Theory, fifth ed., Graduate Texts in Mathematics,
+vol. 173, Springer, Berlin, 2017.
+\url{https://doi.org/10.1007/978-3-662-53622-3}.
+
+\bibitem{berge}
+C. Berge, Sur le couplage maximum d'un graphe, C. R. Acad. Sci.
+Paris 247 (1958) 258--259.
+
+\bibitem{efgg}
+P. Erd\H{o}s, Z. F\"uredi, R.J. Gould, D.S. Gunderson,
+Extremal graphs for intersecting triangles,
+J. Combin. Theory Ser. B 64 (1995) 89--100.
+\url{https://doi.org/10.1006/jctb.1995.1026}.
+
+\bibitem{zhu}
+X. Zhu, Y. Chen, D. Gerbner, E. Gy\H{o}ri, H. Hama Karim,
+The maximum number of triangles in \(F_k\)-free graphs,
+European J. Combin. 114 (2023) 103793.
+\url{https://doi.org/10.1016/j.ejc.2023.103793}.
+
+\bibitem{eoh}
+S. Eoh, T. Hong, S.-R. Kim, S.C. Lee, Using \(p\)-row graphs
+to study \(p\)-competition graphs, preprint, 2019.
+\url{https://doi.org/10.48550/arXiv.1905.10966}.
+
+\bibitem{source}
+J. Xing, The sharp Ramsey goodness threshold for pairs of fans,
+Lean 4 formalization and proof notes, 2026, revision
+\texttt{761fd17} (accessed 26 December 2026).
+\raggedright\url{https://github.com/JusticerR/fan-ramsey-threshold/tree/761fd17db900becf1753de76e171c82c9968064b/short-proof}.
+
+\end{thebibliography}
+\endgroup
+\end{document}
