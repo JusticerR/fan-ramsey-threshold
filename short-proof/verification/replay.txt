@@ -1,0 +1,185 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+Rebuilt 20 of 71
+Rebuilt 40 of 71
+Rebuilt 60 of 71
+def WindmillAudit.windmill : (k : ℕ) → SimpleGraph (WindmillAudit.Vertex k) :=
+fun k => { Adj := WindmillAudit.edges, symm := ⋯, loopless := ⋯ }
+def WindmillAudit.edges : {k : ℕ} → WindmillAudit.Vertex k → WindmillAudit.Vertex k → Prop :=
+fun {k} x x_1 =>
+  match x, x_1 with
+  | none, none => False
+  | none, some val => True
+  | some val, none => True
+  | some (i, a), some (j, b) => i = j ∧ a ≠ b
+def FanRevision.inside : {V : Type} → [Fintype V] → (V → V → Prop) → (V → Bool) → V → Finset V :=
+fun {V} [Fintype V] A f x => {y ∈ ng A x | f y = f x}
+def FanRevision.Admissible : {V : Type} → [Fintype V] → (V → V → Prop) → ℕ → (V → Bool) → Prop :=
+fun {V} [Fintype V] A m f => (∃ x y, f x ≠ f y) ∧ ∀ (x : V), (inside A f x).card < m
+def FanRevision.common : {V : Type} → [DecidableEq V] → [Fintype V] → (V → V → Prop) → V → V → ℕ :=
+fun {V} [DecidableEq V] [Fintype V] A x y => (ng A x ∩ ng A y).card
+def FanShort.Related : {V : Type} → [Fintype V] → [DecidableEq V] → (V → V → Prop) → ℕ → V → V → Prop :=
+fun {V} [Fintype V] [DecidableEq V] A m x y => ∃ z, 2 * m - 1 ≤ common A x z ∧ 2 * m - 1 ≤ common A y z
+def FanShort.TwoStepPartition : {V : Type} → [Fintype V] → [DecidableEq V] → (V → V → Prop) → ℕ → Prop :=
+fun {V} [Fintype V] [DecidableEq V] A m =>
+  ∃ f,
+    Admissible A m f ∧
+      (∀ (x y : V), f x = f y ↔ Related A m x y) ∧
+        ∀ (g : V → Bool), Admissible A m g → ∀ (x y : V), g x = g y ↔ f x = f y
+FanShort.two_step_fan {V : Type} [Fintype V] [DecidableEq V] {m D : ℕ} (G : SimpleGraph V) (hm : 4 ≤ m)
+  (order : 2 * m + 1 ≤ Fintype.card V) (degree : ∀ (x : V), D ≤ (ng G.Adj x).card)
+  (t1 : Fintype.card V + 4 * (m - 1) ≤ 3 * D) (t2 : 2 * Fintype.card V + 3 * (m - 1) < 5 * D)
+  (free : ¬(WindmillAudit.windmill m).IsContained G) : TwoStepPartition G.Adj m
+FanShort.ramsey_split {V : Type} [Fintype V] [DecidableEq V] {m n : ℕ} (G : SimpleGraph V) (hm : 5 ≤ m)
+  (hn : m * (m - 1) ≤ 2 * n) (order : Fintype.card V = 4 * n + 1)
+  (degree : ∀ (x : V), 2 * n + 4 - m ≤ (ng G.Adj x).card) (free : ¬(WindmillAudit.windmill m).IsContained G) :
+  TwoStepPartition G.Adj m
+FanShort.Boundary.sharp_example (m : ℕ) (hm : 5 ≤ m) :
+  ∃ U x x_1 G,
+    Fintype.card U = 8 * m - 5 ∧
+      (∀ (v : U), 4 * m - 3 ≤ (ng G.Adj v).card) ∧
+        ¬(WindmillAudit.windmill m).IsContained G ∧
+          TwoStepPartition G.Adj m ∧
+            ¬Canonical G.Adj m ∧
+              ∃ x_2 y, x_2 ≠ y ∧ common G.Adj x_2 y = 2 * m - 2 ∧ ∀ (f : U → Bool), Admissible G.Adj m f → f x_2 = f y
+'FanShort.no_mutual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.no_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.via_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.split_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.two_step_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.ramsey_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Boundary.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Boundary.sharp_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+def FanShort.Boundary.Model : {U : Type} → [Fintype U] → [DecidableEq U] → ℕ → SimpleGraph U → U → U → Prop :=
+fun {U} [Fintype U] [DecidableEq U] m G u v =>
+  ¬G.Adj u v ∧
+    (∀ (w : U), 4 * m - 3 ≤ (ng G.Adj w).card) ∧
+      (ng G.Adj u).card = 4 * m - 3 ∧
+        (ng G.Adj v).card = 4 * m - 3 ∧
+          common G.Adj u v = 2 * m - 2 ∧ ¬(WindmillAudit.windmill m).IsContained G ∧ TwoStepPartition G.Adj m
+FanShort.Boundary.counts_insufficient (m : ℕ) (hm : 5 ≤ m) :
+  ∃ U x x_1 G H u v,
+    Fintype.card U = 8 * m - 5 ∧
+      u ≠ v ∧
+        Boundary.Model m G u v ∧
+          Boundary.Model m H u v ∧
+            (∀ (f : U → Bool), Admissible G.Adj m f → f u = f v) ∧ ∀ (f : U → Bool), Admissible H.Adj m f → f u ≠ f v
+'FanShort.Boundary.free'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Boundary.counts_insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Fan.nb : {V : Type} → (V → V → Prop) → Finset V → V → Finset V :=
+fun {V} E s x => Finset.filter (E x) s
+def Fan.active : {V : Type} → (V → V → Prop) → Finset V → Finset V :=
+fun {V} E s => {x ∈ s | 0 < (Fan.nb E s x).card}
+structure FanShort.Switch.Row {V : Type} [DecidableEq V] [Fintype V] (E : V → V → Prop) (n : ℕ) (x : V) (W U : Finset V)
+  (k : ℕ) : Prop
+number of parameters: 9
+fields:
+  FanShort.Switch.Row.wb : W ⊆ Switch.B E x
+  FanShort.Switch.Row.ub : U ⊆ Switch.B E x
+  FanShort.Switch.Row.cross : Switch.Joined E W U
+  FanShort.Switch.Row.type : k = 1 ∧ W.card = 3 ∨ k = 0 ∧ (W.card = 4 ∨ W.card = 6)
+  FanShort.Switch.Row.size : U.card + 5 = 2 * n + 2 * k
+  FanShort.Switch.Row.cost : Exposable E U k
+  FanShort.Switch.Row.deg : ∀ z ∈ W, (Fan.nb E W z).card + k = 3
+constructor:
+  FanShort.Switch.Row.mk {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n : ℕ} {x : V} {W U : Finset V}
+    {k : ℕ} (wb : W ⊆ Switch.B E x) (ub : U ⊆ Switch.B E x) (cross : Switch.Joined E W U)
+    (type : k = 1 ∧ W.card = 3 ∨ k = 0 ∧ (W.card = 4 ∨ W.card = 6)) (size : U.card + 5 = 2 * n + 2 * k)
+    (cost : Exposable E U k) (deg : ∀ z ∈ W, (Fan.nb E W z).card + k = 3) : Switch.Row E n x W U k
+FanShort.Switch.support_le {V : Type} [DecidableEq V] {E : V → V → Prop} {S : Finset V} {k : ℕ} (hs : Fan.Sym E)
+  (hi : Fan.Irr E) (p : Exposable E S k) : (Fan.active E S).card ≤ 3 * k
+FanShort.Switch.Data.classify {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {x : V} {n : ℕ}
+  (h : Switch.Data E n) (cx : (Switch.R E x).card + 1 = 2 * n) : ∃ W U k, Switch.Row E n x W U k
+FanShort.Switch.two_centres {V : Type} [DecidableEq V] [Fintype V] {n : ℕ} (G : SimpleGraph V) (large : 6 ≤ n)
+  (size : Fintype.card V = 4 * n + 1) (red : ¬(WindmillAudit.windmill 4).IsContained G)
+  (blue : ¬(WindmillAudit.windmill n).IsContained Gᶜ)
+  (minimum : ∀ (v : V), 2 * n ≤ (Fan.nb G.Adj Finset.univ v).card + 1)
+  (clique : ∀ (I : Finset V), (∀ u ∈ I, ∀ v ∈ I, ¬G.Adj u v) → I.card + 4 ≤ 2 * n)
+  (isolates :
+    ∀ (Y : Finset V),
+      Y.card = 2 * n → (∀ u ∈ Y, (Fan.nb G.Adj Y u).card ≤ 4) → (Fan.active G.Adj Y).card + 4 ≤ 2 * n → False)
+  (x : V) : 2 * n ≤ (Fan.nb G.Adj Finset.univ x).card
+'FanShort.Switch.support_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Data.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Data.signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Data.reverse_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.two_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+def WindmillAudit.AtOrder : ℕ → ℕ → ℕ → Prop :=
+fun m n N =>
+  ∀ (G : SimpleGraph (Fin N)), (WindmillAudit.windmill m).IsContained G ∨ (WindmillAudit.windmill n).IsContained Gᶜ
+def WindmillAudit.RamseyEq : ℕ → ℕ → ℕ → Prop :=
+fun m n N => IsLeast {v | WindmillAudit.AtOrder m n v} N
+def WindmillAudit.GoodTail : ℕ → Set ℕ :=
+fun m => {b | ∀ (n : ℕ), b ≤ n → WindmillAudit.RamseyEq m n (4 * n + 1)}
+FanShort.Switch.Frame.barrier {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {x : V} {n j m : ℕ}
+  (h : Switch.Frame E m n) (hm : 4 ≤ m) (hq : m * (m - 1) ≤ 2 * n) (hj : 2 ≤ j) (jl : m ≤ j + 3)
+  (hx : (Switch.R E x).card + j ≤ 2 * n) : ∃ X, Switch.Sep E X X ∧ 2 * n + 2 * j + 2 ≤ X.card + 2 * m
+FanShort.Switch.Frame.no_large_sparse {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n : ℕ} {Y : Finset V}
+  (g : Switch.Frame E 4 n) (lo : Switch.Low E Y 3) : Y.card ≤ 2 * n + 1
+FanShort.Switch.Four.no_loose {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n : ℕ} (g : Switch.Four E n) :
+  Switch.NoLoose E n
+FanShort.Switch.Four.clique' {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n : ℕ} {X : Finset V}
+  (g : Switch.Four E n) (ind : Switch.Sep E X X) : X.card + 4 ≤ 2 * n
+FanShort.Switch.four_upper {V : Type} [DecidableEq V] [Fintype V] {n : ℕ} (G : SimpleGraph V) (large : 6 ≤ n)
+  (size : Fintype.card V = 4 * n + 1) :
+  (WindmillAudit.windmill 4).IsContained G ∨ (WindmillAudit.windmill n).IsContained Gᶜ
+FanShort.Switch.Large.cut {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n : ℕ} {Y Z : Finset V} {m : ℕ}
+  (g : Switch.Large E m n) (hi : Switch.High E m n) (part : Switch.Parts Y Z) (ly : Switch.Low E Y (m - 1))
+  (lz : Switch.Low E Z (m - 1)) : False
+FanShort.Switch.Large.strong_floor {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {n m : ℕ}
+  (g : Switch.Large E m n) (x : V) : 2 * n + 4 ≤ (Switch.R E x).card + m
+FanShort.short_upper {V : Type} [Fintype V] [DecidableEq V] {m n : ℕ} (G : SimpleGraph V) (hm : 4 ≤ m)
+  (scale : m * (m - 1) ≤ 2 * n) (order : Fintype.card V = 4 * n + 1) :
+  (WindmillAudit.windmill m).IsContained G ∨ (WindmillAudit.windmill n).IsContained Gᶜ
+FanShort.four_six_all :
+  IsLeast
+    {N |
+      ∀ (V : Type) [inst : Fintype V],
+        Fintype.card V = N →
+          ∀ (G : SimpleGraph V), (WindmillAudit.windmill 4).IsContained G ∨ (WindmillAudit.windmill 6).IsContained Gᶜ}
+    25
+FanShort.main (m n : ℕ) (hm : 4 ≤ m) (hn : m ≤ n) :
+  IsLeast
+      {N |
+        ∀ (V : Type) [inst : Fintype V],
+          Fintype.card V = N →
+            ∀ (G : SimpleGraph V), (WindmillAudit.windmill m).IsContained G ∨ (WindmillAudit.windmill n).IsContained Gᶜ}
+      (4 * n + 1) ↔
+    m.choose 2 ≤ n
+FanShort.least_threshold (m : ℕ) (hm : 4 ≤ m) : IsLeast (WindmillAudit.GoodTail m) (m.choose 2)
+'FanShort.Switch.Frame.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Frame.no_large_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Four.no_loose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Four.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.four_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Large.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Large.strong_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.few_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Four.pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.Switch.Near.reverse_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.four_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.four_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.four_six_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.short_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.exact_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.least_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+FanShort.joint {V : Type} [Fintype V] [DecidableEq V] {A : V → V → Prop} {k D : ℕ} {S : V → Finset V} {x y : V}
+  (hs : Fan.Sym A) (hi : Fan.Irr A) (p : ∀ (x : V), GoodPart A k x (S x)) (deg : ∀ (x : V), D ≤ (ng A x).card)
+  (xy : y ∈ S x) (yx : x ∈ S y) : ∃ J, J.card + 2 * D ≤ Fintype.card V + 4 * k + 2 ∧ ∀ z ∈ S x ∩ S y, ng A z ⊆ J
+FanShort.degree_gap {V : Type} [Fintype V] [DecidableEq V] {A : V → V → Prop} {k D : ℕ} (hs : Fan.Sym A)
+  (hi : Fan.Irr A) (hk : 3 ≤ k) (free : ¬Fan.Has A Finset.univ (k + 1)) (order : 2 * k + 3 ≤ Fintype.card V)
+  (deg : ∀ (x : V), D ≤ (ng A x).card) (t1 : Fintype.card V + 4 * k ≤ 3 * D) : 3 * k < D
+FanShort.order_sharp (m : ℕ) (hm : 4 ≤ m) :
+  ∃ G,
+    (∀ (x : Fin (2 * m)), (ng G.Adj x).card = 2 * m - 1) ∧
+      2 * m + 4 * (m - 1) ≤ 3 * (2 * m - 1) ∧
+        2 * (2 * m) + 3 * (m - 1) < 5 * (2 * m - 1) ∧
+          ¬(WindmillAudit.windmill m).IsContained G ∧
+            (∀ (x y : Fin (2 * m)), Related G.Adj m x y ↔ x = y) ∧ ¬TwoStepPartition G.Adj m
+'FanShort.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.degree_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanShort.order_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+71 modules compiled. Replaying in a fresh Lean kernel environment.
+replaying SplitAudit with --fresh
+PASS. Verified the short threshold proof, least tail, R(F4,F6)=25, finite partition theorem and both boundary families.

@@ -3,6 +3,10 @@
 **Jieming Xing (邢杰铭)**  
 School of Computer Engineering and Science, Shanghai University
 
+[Shorter proof and companion note, 26 December 2026](short/README.md) · [中文短证](short/fan-ramsey-short-zh.pdf) · [两步判据](short/two-step-zh.pdf) · [New Lean project](../short-proof/README.md)
+
+## Original preprint · v1.1.0
+
 [English preprint](fan-ramsey-en.pdf) · [中文预印本](fan-ramsey-zh.pdf) · [English source](fan-ramsey-en.tex) · [中文源文件](fan-ramsey-zh.tex)
 
 The English and Chinese editions have the same numbering for theorems, lemmas, propositions and equations. For the general case, see Lemma 2.4 and Proposition 3.8. To read the proof on 25 vertices, use Lemma 2.1, Section 4 through Lemma 4.5, and then Sections 4.4 and 4.5. The last step is Proposition 4.13.

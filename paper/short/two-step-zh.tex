@@ -1,0 +1,230 @@
+% Compile with XeLaTeX (two passes) or Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8,fontset=fandol,scheme=plain]{ctex}
+\usepackage[margin=24mm,top=21mm,bottom=23mm,headheight=14pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,unicode-math}
+\setmathfont[BoldFont=latinmodern-math.otf]{latinmodern-math.otf}
+\usepackage{fancyhdr,tikz}
+\usepackage[unicode]{hyperref}
+\definecolor{ink}{HTML}{173247}
+\definecolor{sea}{HTML}{11665D}
+\hypersetup{pdftitle={无扇图的稀疏划分与两步判据},pdfauthor={Jieming Xing},colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt plus .5pt}
+\widowpenalty=5000
+\clubpenalty=5000
+\raggedbottom
+\linespread{1.08}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\allowdisplaybreaks[2]
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\enspace}
+\newcommand{\cut}{\mathbin{\backslash}}
+\newcommand{\bN}{N_B}
+\newcommand{\rN}{N_R}
+\newcommand{\degree}{\delta}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}无扇图的两步判据}
+\fancyhead[R]{\small\color{ink}邢杰铭（Jieming Xing）}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\LARGE\color{ink}无扇图的稀疏划分与两步判据\par}
+\vspace{2mm}
+{\large 邢杰铭（Jieming Xing）}\par
+{\small 上海大学计算机工程与科学学院}\par
+{\small\color{sea}补充札记 · 2026 年 12 月 26 日}
+\end{center}
+\noindent
+记 \(F_m=K_1+mK_2\)。若把一张图分成两个非空部分，每个点在自己所在部分内
+至多有 \(m-1\) 个邻点，就称这个划分为合格划分。
+记顶点 \(x\) 的邻域为 \(N_x\)，公共邻点数为 \(c(x,y)=|N_x\cap N_y|\)。
+
+\begin{theorem}\label{partition}
+设 \(k=m-1\ge3\)。设 \(G\) 是 \(N\ge2m+1\) 阶图，不含 \(F_m\) 作为子图，
+且最小度至少为整数 \(D\)，其中
+\[
+ 3D-N\ge4k,\qquad 5D-2N>3k .
+\]
+则合格划分存在，且不计两部次序时唯一。进一步有
+\[
+ x,y\text{ 同侧}\quad\Longleftrightarrow\quad
+ \text{存在 }z\text{ 使 } c(x,z),c(y,z)\ge2k+1 .
+\]
+允许 \(z=x\) 或 \(z=y\)。对每个 \(m\ge5\)，即使在上述条件下，仅知道
+\(m,N,\delta(G),d(x),d(y),c(x,y)\) 以及 \(x,y\) 是否相邻，仍然不足以判断两点是否同侧。
+\end{theorem}
+
+换句话说，另画一张图，只把公共邻点数至少为 \(2k+1\) 的不同顶点连起来。
+这张图恰有两个连通分支，每个分支的直径至多为二。直接取这两个分支，
+便能恢复原图的两部，整个过程无须选取匹配。
+
+\step{点数下界及应用}
+完全图 \(K_{2m}\) 满足两个度数不等式且不含 \(F_m\)，但任意等分都合格，
+而上述判据只会将每个点与它自己归为同侧。故点数下界不能再降。
+在扇图 Ramsey 问题中，若 \(m\ge5,\ 2n\ge m(m-1)\)，则取
+\(N=4n+1,\ D=2n+4-m\)，由 \(2n\ge8m-20\) 即得两个度数不等式。
+以 \(m=5,n=10\) 为例，它们分别为 \(16\ge16,\ 13>12\)。
+
+\step{保留邻点}
+在每个 \(N_x\) 内用 Tutte--Berge 公式 \cite{berge}。
+因匹配数至多为 \(k\)，可取一个大小为 \(a_x\) 的集合 \(A_x\subseteq N_x\)，
+使得 \(S_x=N_x\cut A_x\) 中的连通分支 \(C\) 满足
+\(\sum_C\lfloor |C|/2\rfloor\le k-a_x\)。
+
+\step{最小度为何必然更高}
+我们证明 \(D>3k\)。首先 \(D\ge2k+1\)。
+若 \(D\le2k+2\)，则补图最大度至多为 \(2D-4k-1\le3\)。
+此时总有一个点至少有 \(2k+2\) 个邻点。只须注意当 \(D=2k+1\) 时，
+\(N=2k+3\)，补图是奇数个点上的匹配，必有孤立点。
+取这样的 \(2k+2\) 个邻点，诱导子图的最小度至少为 \(2k-2\ge k+1\)，
+由狄拉克定理有完美匹配，矛盾。
+
+再设 \(2k+3\le D\le3k\)，令 \(j=k-a_x\)。
+在 \(S_x\) 内最小度至少为 \(D+|S_x|-N\ge4k-D-a_x\ge j\)。
+若 \(j>0\)，则每个分支至少有 \(j+1\) 个点，按上面的分支求和式至多有两个分支，
+故 \(|S_x|\le 2j+2<D-a_x\)，矛盾。于是 \(a_x=k\)，且 \(S_x\) 是独立集。
+因此
+\[
+ D-k\le |S_x|\le N-D\le2D-4k\le D-k .
+\]
+故 \(N=5k\)，每点度数均为 \(3k\)，且每个 \(S_x\) 都有 \(2k\) 个点，
+与其补集之间的边全部存在。取 \(y\in S_x\)，则 \(S_y\) 与 \(S_x\) 不交。
+两者以外任意一点的度数至少为 \(4k\)，矛盾。
+\newpage
+\step{保留边}
+记 \(x\to y\) 表示 \(y\in S_x\)。公共邻点只能来自 \(A_x\) 及 \(y\) 所在的分支，
+故 \(c(x,y)\le2k-a_x\)。若 \(yz\) 是 \(S_x\) 的内部边，同样估计分支大小，再数三个邻域的并，得
+\[
+ b=|N_x\cap(N_y\cup N_z)|\le2k+1-a_x,\qquad c(y,z)\ge3D-N-b\ge2k-1 .
+\]
+若 \(x\to y\) 且 \(c(x,y)\ge2k-1\)，就称它为重弧。此时 \(a_x\le1\)，且
+\(W=S_x\cap S_y\) 大小至少为 \(2k-1-a_x-a_y\ge k-2>0\)。
+每个 \(z\in W\) 又给出重弧 \(y\to z\)。故 \(a_y\le1\)，且 \(|W|\ge3\)。
+只要存在重弧，就必有一对双向重弧。否则每个重弧终点 \(y\) 只可能收到来自 \(A_y\)
+的至多一条重弧，却向其他终点发出至少三条。
+
+\step{把所有邻域装入同一个集合}
+取双向重弧 \(x,y\)，记 \(P=N_x\cap N_y,\ c=|P|\)。
+令 \(U_x\) 为 \(A_x\) 与 \(y\) 在 \(S_x\) 中所在分支的并。它包含 \(P\)
+及所有 \(z\in W\) 对应的 \(N_x\cap N_z\)，大小至多为 \(2k+1-a_x\)。
+对称定义 \(U_y\)。于是每个 \(z\in W\) 的邻域都落在同一个集合中，且这个集合满足
+\[
+ J=(V(G)\cut(N_x\cup N_y))\cup U_x\cup U_y,\qquad
+ |J|\le N-2D+c+2(2k+1)-c\le D+2 .
+\]
+故 \(W\) 中任意两点至少有 \(D-2>2k\) 个公共邻点。
+于是 \(z\in W\) 在 \(W\) 中的邻点都在 \(A_z\) 中，而 \(a_z\le1\)。
+但 \(xz\) 在 \(S_y\) 内，故在 \(U_x\) 中计数得
+\[
+ |N_z\cap W|\ge c+c(x,z)-|U_x|-a_x-a_y\ge c-2-a_y\ge2 .
+\]
+矛盾。故没有重弧，\(S_x\) 的内部边也不可能沿任一方向被保留，从而
+\begin{equation}\label{dis}
+ x\to y\ \Longrightarrow\ S_x\cap S_y=\varnothing,\qquad
+ \Delta(G[S_x])\le k .
+\end{equation}
+
+\step{找出两部}
+记 \(r=D-k,\ d_x=|S_x|-r\ge k-a_x\)。
+\(q\) 阶分支至多有 \((k+1)\lfloor q/2\rfloor\) 条边。
+\(q\le k+1\) 时用完全图边数，\(q>k+1\) 时用度数上界即可。
+所以 \(e(G[S_x])\le(k+1)d_x\)。令
+\(\beta=2r+D-N\ge2k,\ d=d_x+d_y\)。
+若 \(I=S_x\cap S_y\) 大小为 \(w>0\)，则
+\[
+ w\ge3r-N+d\ge k+d,\qquad w(\beta+d-w)\le(k+1)d .
+\]
+第一式因每个 \(u\in I\) 的 \(S_u\) 避开 \(S_x\cup S_y\)。
+第二式因每个 \(u\) 在并集内至少有 \(D-N+|S_x\cup S_y|\) 个邻点，
+而被算两次的边恰好出现在两个诱导图中。
+改写为 \(w(w-\beta)\ge(w-k-1)d\)，可知 \(w\ge\beta\)，且 \(d>0\) 时严格大于。
+若 \(2w\le r+d\)，由 \(2\beta-r=5D-2N-3k>0\) 得 \(w\le2(k+1)d/(d+1)<2k+2\)，
+从而 \(d\le k+1\)。代回得 \(w<2k+1\)，矛盾。
+因此相交必重叠过半，故相交关系有传递性。由 \(3r>N\) 知至多有两类，
+由 \eqref{dis} 知恰有两类，每个 \(S_x\) 在 \(x\) 的对侧。这就是合格划分。
+
+\step{怎样判断同侧}
+在任何合格划分中，异侧两点的公共邻点数至多为 \(2k\)，故判据中的 \(z\) 迫使
+\(x,y\) 同侧。反过来，设 \(x,y\) 在上述划分中同侧。若 \(c(x,y)>2k\)，取 \(z=x\)。
+否则 \(2k\ge c(x,y)\ge w\ge\beta\ge2k\)，于是处处取等，且 \(d=0\)。此时 \(S_x,S_y\) 都是独立集，
+并集大小为 \(N-D\)，所以 \(I\) 中每点都和并集外的所有点相邻。
+因 \(r>2k\)，可取 \(p\in S_x\cut S_y,\ q\in S_y\cut S_x\)。
+两者都在对侧，故存在 \(z\in S_p\cap S_q\)。
+这个 \(z\) 在并集外，与 \(I\) 中每点及 \(p,q\) 都相邻，正好给出所需的两个不等式。
+任何合格划分都不能拆开这两类中的任何一类，唯一性随之成立。
+\newpage
+\step{为什么只数一次不够}
+对每个 \(k\ge4\)，构造两张图，每张图都有大小为 \(4k+1,4k+2\) 的两部 \(A,B\)。
+它们的阶数都是 \(N=8k+3\)，最小度都是 \(D=4k+1\)，满足定理的各项条件，
+且 \(3D-N=4k\) 恰好取等。在两图中，\(x,y\) 均不相邻，度数都为 \(D\)，
+公共邻点数都为 \(2k\)。以下跨部边除指明删去的以外全部保留，部内只放入指明的边。
+
+\step{两颗星的中心在同侧}
+在 \(A\) 中放入两颗不交的星，中心分别为 \(x,y\)，每颗有 \(k\) 个叶子。
+把 \(B\) 分成大小为 \(2k\) 的集合 \(I\) 和各有 \(k+1\) 个点的集合 \(P,Q\)。
+\(B\) 内的边只在 \(P,Q\) 之间。从 \(P\) 向 \(Q\) 和从 \(Q\) 向 \(P\)
+各放一颗有 \(k-1\) 个叶子的星，两星互不相交。把余下的两个点连成一条边。
+删去 \(x\) 到 \(Q\) 和 \(y\) 到 \(P\) 的所有边。
+
+\(x,y\) 的公共邻点恰为 \(I\)。它们各自在对侧的邻点构成独立集，
+故各自邻域内的匹配数至多为 \(k\)。
+对 \(A\) 中其他点，邻域内匹配数至多为 \(1+3\le k\)，因为 \(B\) 中的匹配数为三。
+\(I\) 中每点的邻域只有两颗星和孤立点。
+\(P\cup Q\) 中每点至多有 \(k-1\) 个内部邻点，在 \(A\) 中至多与一个星心相邻，
+故邻域内的匹配数仍至多为 \(k\)。于是图中没有 \(F_m\)。
+\(A\) 中除 \(x,y\) 外各点与整个 \(B\) 相邻。\(B\) 中每个失去一条跨部边的点
+至少有一个内部邻点，所以最小度为 \(D\)。
+
+\step{两颗星的中心在异侧}
+现在在两部各放入一颗有 \(k\) 个叶子的星，中心分别为 \(x\in A,\ y\in B\)。
+另在 \(B\) 中放入一颗与已有星不交、有 \(k-1\) 个叶子的星 \(W\)。
+删去 \(xy\)、从 \(x\) 到 \(W\) 的所有边及 \(y\) 到 \(A\) 中指定的 \(k-1\)
+个内部孤立点的边。\(x,y\) 的公共邻点恰好是两颗大星的全部叶子。
+两星心的度数都为 \(D\)。\(A\) 中其余各点至多失去一条跨部边。
+\(W\) 中每点失去一条跨部边，但其内部度数至少为一。
+
+三个星心各自在对侧的邻点都构成独立集。其他顶点在本部至多有一个邻点，
+其对侧邻点之间匹配数至多为二。所以第二张图中也没有 \(F_m\)。
+两张图上给出的划分都是合格划分。由唯一性，第一张图的 \(x,y\)
+在任何合格划分中都同侧，第二张图的 \(x,y\) 则必异侧。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\definecolor{warm}{HTML}{984729}
+\foreach \t/\rightcount/\c in {0/13/sea,7.75/4/warm}{
+\begin{scope}[shift={(\t,0)}]
+\fill[ink!4,rounded corners=5pt] (-.2,-.45) rectangle (6.6,1.82);
+\draw[line width=.9pt,sea] (.6,.07) -- node[above=1pt,sloped,fill=ink!4]{\(13\)} (3.2,1.33);
+\draw[line width=.9pt,\c] (3.2,1.33) -- node[above=1pt,sloped,fill=ink!4]{\(\rightcount\)} (5.8,.07);
+\draw[ink!65,dashed,thick] (.6,.07) -- node[fill=ink!4,text=ink]{\(8\)} (5.8,.07);
+\foreach \p/\q/\lab/\co in {0.6/0.07/x/sea,3.2/1.33/z/sea,5.8/0.07/y/\c}{
+\node[circle,minimum size=6mm,inner sep=0pt,fill=\co,text=white] at (\p,\q) {\(\lab\)};}
+\end{scope}}
+\node[ink] at (3.2,-.81) {同侧};
+\node[ink] at (10.95,-.81) {异侧};
+\end{tikzpicture}
+\end{center}
+
+\noindent\small
+图中取 \(m=5\)。连线上的数字表示两端的公共邻点数。左图的 \(z\) 在 \(A\) 内孤立。
+右图的 \(z\) 是与 \(y\) 之间的边被删去的一个 \(A\) 中的点。
+左图可用 \(z\) 识别同侧关系。右图换任何中间点都不能让两次计数同时达到九。
+\par\smallskip
+\noindent \textit{形式化核验。} 下列声明分别核验划分定理、点数下界和两组构造。推导、形式化及写作使用了 OpenAI 工具。
+\par\noindent{\footnotesize\ttfamily FanShort.two\_step\_fan\quad FanShort.order\_sharp\quad FanShort.Boundary.counts\_insufficient}
+
+\begin{thebibliography}{1}
+\bibitem{berge}
+C. Berge, Sur le couplage maximum d'un graphe, C. R. Acad. Sci.
+Paris 247 (1958) 258--259.
+
+\end{thebibliography}
+\end{document}

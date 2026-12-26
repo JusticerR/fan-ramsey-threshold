@@ -1,5 +1,9 @@
 # Release history
 
+## 26 December 2026 · Shorter proof and partition theorem
+
+Added the [shorter proof and companion note](paper/short/README.md) in English and Chinese, their LaTeX sources and two reproducible 35-vertex examples. The [independent Lean project](short-proof/README.md) proves the same sharp threshold, the least starting index, the 25-vertex case, the partition theorem and the counterexamples. The original preprint files and the original Lean project are unchanged.
+
 ## v1.1.0 · 21 December 2026, Shanghai
 
 English and Chinese preprints by Jieming Xing. The hand proof combines the cases for all $m\ge5$, then treats $m=4$ using common lemmas and two final arguments. Added editable sources, manuscript checksums, theorem locators and separate citations for the paper and the formal proof. The Lean files and checker are unchanged from v1.0.0.

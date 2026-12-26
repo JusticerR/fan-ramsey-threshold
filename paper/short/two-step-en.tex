@@ -1,0 +1,243 @@
+% Compile with XeLaTeX (two passes) or Tectonic.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=24mm,top=21mm,bottom=23mm,headheight=14pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,unicode-math}
+\setmathfont[BoldFont=latinmodern-math.otf]{latinmodern-math.otf}
+\usepackage{fancyhdr,tikz}
+\usepackage[unicode]{hyperref}
+\definecolor{ink}{HTML}{173247}
+\definecolor{sea}{HTML}{11665D}
+\hypersetup{pdftitle={Recognizing sparse partitions in fan-free graphs},pdfauthor={Jieming Xing},colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\proofname}{Proof}
+\renewcommand{\refname}{References}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt plus .5pt}
+\widowpenalty=5000
+\clubpenalty=5000
+\raggedbottom
+\linespread{1.08}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\allowdisplaybreaks[2]
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\enspace}
+\newcommand{\cut}{\mathbin{\backslash}}
+\newcommand{\bN}{N_B}
+\newcommand{\rN}{N_R}
+\newcommand{\degree}{\delta}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}Sparse partitions in fan-free graphs}
+\fancyhead[R]{\small\color{ink}Jieming Xing}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\LARGE\color{ink}Recognizing sparse partitions in fan-free graphs\par}
+\vspace{2mm}
+{\large Jieming Xing}\par
+{\small School of Computer Engineering and Science, Shanghai University}\par
+{\small\color{sea}Companion note · 26 December 2026}
+\end{center}
+\noindent
+Let \(F_m=K_1+mK_2\). Call a partition of a graph into two nonempty parts
+\emph{admissible} if every vertex has at most \(m-1\) neighbours on its own side.
+Write \(N_x\) for the neighbourhood of \(x\) and \(c(x,y)=|N_x\cap N_y|\).
+
+\begin{theorem}\label{partition}
+Put \(k=m-1\ge3\). Let \(G\) be a graph of order \(N\ge 2m+1\)
+with no \(F_m\) as a subgraph and with minimum degree at least an integer \(D\) satisfying
+\[
+ 3D-N\ge4k,\qquad 5D-2N>3k .
+\]
+Then an admissible partition exists and is unique up to exchanging the sides. Moreover
+\[
+ x,y\text{ are on the same side}\quad\Longleftrightarrow\quad
+ \exists z\quad c(x,z),c(y,z)\ge2k+1 .
+\]
+Here \(z\) may equal \(x\) or \(y\). For every \(m\ge5\) there are two examples with the same order and minimum
+degree, where \(x,y\) are nonadjacent and have the same two degrees and common-neighbour
+count in both examples, but lie on the same side in only one of them.
+\end{theorem}
+
+Equivalently, join distinct vertices with at least \(2k+1\) common neighbours.
+The resulting graph has exactly two components, each of diameter at most two.
+They recover the two sides without choosing any matchings.
+
+\step{Sharp order and application.}
+The complete graph \(K_{2m}\) satisfies both degree inequalities and avoids \(F_m\).
+Every balanced bipartition works, and the test relates only equal vertices.
+For the fan Ramsey problem with \(m\ge5,\ 2n\ge m(m-1)\),
+set \(N=4n+1,\ D=2n+4-m\). Both inequalities follow from \(2n\ge8m-20\).
+At \(m=5,n=10\) they read \(16\ge16,\ 13>12\).
+
+\step{Retained neighbours.}
+Apply the Tutte--Berge formula \cite{berge} in \(N_x\).
+Its matching number is at most \(k\), so some \(A_x\subseteq N_x\) of size \(a_x\)
+leaves \(S_x=N_x\cut A_x\) with \(\sum_C\lfloor |C|/2\rfloor\le k-a_x\)
+over the components of \(G[S_x]\).
+
+\step{A forced degree gap.}
+In fact \(D>3k\). First \(D\ge2k+1\). If \(D\le2k+2\), the complement
+has maximum degree at most \(2D-4k-1\le3\).
+Some vertex has at least \(2k+2\) neighbours. Indeed, when \(D=2k+1\)
+we have \(N=2k+3\) and the complement is a matching.
+Among \(2k+2\) such neighbours the minimum degree is at least
+\(2k-2\ge k+1\), so Dirac's theorem supplies a perfect matching, impossible.
+
+Suppose \(2k+3\le D\le3k\). Put \(j=k-a_x\).
+In \(S_x\) the minimum degree is at least \(D+|S_x|-N\ge4k-D-a_x\ge j\).
+If \(j>0\), each component has order at least \(j+1\). At most two fit
+the cost bound, so \(|S_x|\le 2j+2<D-a_x\), impossible.
+Thus \(a_x=k\) and \(S_x\) is independent. Now
+\[
+ D-k\le |S_x|\le N-D\le2D-4k\le D-k .
+\]
+Hence \(N=5k\), every degree is \(3k\), and each \(S_x\) has size \(2k\)
+and is complete to its complement. For \(y\in S_x\) the sets \(S_y,S_x\)
+are disjoint. A vertex outside both has degree at least \(4k\), a contradiction.
+\newpage
+\step{The retained edges.}
+Write \(x\to y\) if \(y\in S_x\). Then \(c(x,y)\le2k-a_x\), since only
+\(A_x\) and the component of \(y\) contribute. For an edge \(yz\) in \(S_x\),
+the same component bound and counting three neighbourhoods give
+\[
+ b=|N_x\cap(N_y\cup N_z)|\le2k+1-a_x,\qquad c(y,z)\ge3D-N-b\ge2k-1 .
+\]
+Call \(x\to y\) heavy if \(c(x,y)\ge2k-1\). Then \(a_x\le1\) and
+\(W=S_x\cap S_y\) has size at least \(2k-1-a_x-a_y\ge k-2>0\).
+Each \(z\in W\) gives a heavy arc \(y\to z\), so \(a_y\le1\) and \(|W|\ge3\).
+If heavy arcs exist, some pair is mutual. Otherwise every head receives
+at most one heavy arc, from \(A_y\), yet sends at least three to other heads.
+
+\step{One bound for all \(z\).}
+For a mutual pair put \(P=N_x\cap N_y,\ c=|P|\).
+The union \(U_x\) of \(A_x\) and the component of \(y\) in \(S_x\) contains
+\(P\) and \(N_x\cap N_z\) for all \(z\in W\). It has size at most \(2k+1-a_x\).
+Define \(U_y\) symmetrically. All \(N_z\) lie in
+\[
+ J=(V(G)\cut(N_x\cup N_y))\cup U_x\cup U_y,\qquad
+ |J|\le N-2D+c+2(2k+1)-c\le D+2 .
+\]
+Any two members of \(W\) have at least \(D-2>2k\) common neighbours.
+Thus all neighbours in \(W\) of \(z\in W\) belong to \(A_z\), with \(a_z\le1\).
+Yet \(xz\) lies inside \(S_y\), so counting in \(U_x\) gives
+\[
+ |N_z\cap W|\ge c+c(x,z)-|U_x|-a_x-a_y\ge c-2-a_y\ge2 .
+\]
+Hence no heavy arc exists. No internal edge of \(S_x\) is retained, giving
+\begin{equation}\label{dis}
+ x\to y\ \Longrightarrow\ S_x\cap S_y=\varnothing,\qquad
+ \Delta(G[S_x])\le k .
+\end{equation}
+
+\step{Finding the sides.}
+Let \(r=D-k,\ d_x=|S_x|-r\ge k-a_x\).
+A component of order \(q\) has at most \((k+1)\lfloor q/2\rfloor\) edges,
+by the complete graph bound for \(q\le k+1\) and the degree bound otherwise.
+Thus \(e(G[S_x])\le(k+1)d_x\).
+Write \(\beta=2r+D-N\ge2k\) and \(d=d_x+d_y\).
+For \(I=S_x\cap S_y\) of order \(w>0\),
+\[
+ w\ge 3r-N+d\ge k+d,\qquad w(\beta+d-w)\le(k+1)d .
+\]
+Indeed \(S_u\) avoids \(S_x\cup S_y\) for \(u\in I\).
+Each such \(u\) has at least \(D-N+|S_x\cup S_y|\) neighbours in that union,
+and edges counted twice occur in both induced graphs.
+It follows that \(w\ge\beta\), strictly for \(d>0\), by
+\(w(w-\beta)\ge(w-k-1)d\). If \(2w\le r+d\), then \(2\beta-r=5D-2N-3k>0\)
+gives \(w\le2(k+1)d/(d+1)<2k+2\). Hence \(d\le k+1\), which improves
+this bound to \(w<2k+1\), impossible. Thus intersecting sets overlap by
+more than half. Intersection is transitive, \(3r>N\) leaves at most two
+classes, and \eqref{dis} forces two. Each \(S_x\) lies opposite \(x\).
+
+\step{Recovering the partition from the graph.}
+In any admissible partition, opposite vertices have at most \(2k\) common
+neighbours. Thus a witness \(z\) in the test forces \(x,y\) together.
+Conversely, take \(x,y\) in the same class. If \(c(x,y)>2k\), use \(z=x\).
+Otherwise \(2k\ge c(x,y)\ge w\ge\beta\ge2k\), so \(w=c(x,y)=\beta=2k\) and \(d=0\). Both \(S_x,S_y\) are independent.
+Their union has size \(N-D\), so all of \(I\) see every vertex outside the union.
+Choose \(p\in S_x\cut S_y,\ q\in S_y\cut S_x\), possible since \(r>2k\).
+They are in the other class, so take \(z\in S_p\cap S_q\).
+It sees \(I\) and \(p,q\), giving both required inequalities.
+Every admissible partition must keep each class together. This proves uniqueness.
+\newpage
+\step{Why a single count is insufficient.}
+For every \(k\ge4\) we give two graphs with parts \(A,B\) of orders \(4k+1,4k+2\).
+Both have \(N=8k+3\) and minimum degree \(D=4k+1\). They meet all the
+hypotheses, with \(3D-N=4k\). In both graphs \(x,y\) are nonadjacent,
+have degree \(D\) and have exactly \(2k\) common neighbours.
+All cross-edges are present except the ones explicitly removed.
+Stars below are specified by their number of leaves.
+
+\step{The two centres on the same side.}
+In \(A\) put two disjoint \(k\)-leaf stars with centres \(x,y\).
+In \(B\) take an independent set \(I\) of size \(2k\) and sets \(P,Q\)
+of size \(k+1\) each. Inside \(B\) use only edges between \(P,Q\).
+Put a star with \(k-1\) leaves in each direction, disjointly,
+and join the two remaining vertices by an edge.
+Remove the edges from \(x\) to \(Q\) and from \(y\) to \(P\).
+
+The common neighbours of \(x,y\) are exactly \(I\). Each centre sees
+an independent set across the cut, so a matching in its neighbourhood
+has size at most \(k\). For any other vertex of \(A\) the bound is
+\(1+3\le k\), since the matching number in \(B\) is three.
+Vertices of \(I\) see the two stars. Each vertex of \(P\cup Q\) has at
+most \(k-1\) internal neighbours and sees at most one star centre in \(A\),
+so again the matching number in its neighbourhood is at most \(k\).
+The leaves and the other vertices of \(A\) see all of \(B\), and each
+vertex missing one cross-edge in \(B\) has an internal neighbour.
+Thus the minimum degree is \(D\).
+
+\step{The two centres on opposite sides.}
+Now put one \(k\)-leaf star in each part, centred at \(x\in A,\ y\in B\).
+In \(B\) add a disjoint \((k-1)\)-leaf star \(W\).
+Remove \(xy\), all edges from \(x\) to \(W\), and the edges from \(y\)
+to a set of \(k-1\) isolated vertices of \(G[A]\).
+The common neighbours of \(x,y\) are precisely their two sets of leaves.
+The two centres have degree \(D\). The other vertices of \(A\) lose at
+most one cross-edge, and the vertices of \(W\) compensate their one loss
+with internal degree at least one.
+
+Each of the three star centres sees an independent set on the other side.
+Any other vertex sees at most one internal neighbour and a graph of
+matching number at most two on the opposite side. Thus this graph too is
+\(F_m\)-free. Both displayed partitions have maximum internal degree \(k\),
+so uniqueness forces opposite answers for the two marked pairs.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\definecolor{warm}{HTML}{984729}
+\foreach \t/\rightcount/\c in {0/13/sea,7.75/4/warm}{
+\begin{scope}[shift={(\t,0)}]
+\fill[ink!4,rounded corners=5pt] (-.2,-.45) rectangle (6.6,1.82);
+\draw[line width=.9pt,sea] (.6,.07) -- node[above=1pt,sloped,fill=ink!4]{\(13\)} (3.2,1.33);
+\draw[line width=.9pt,\c] (3.2,1.33) -- node[above=1pt,sloped,fill=ink!4]{\(\rightcount\)} (5.8,.07);
+\draw[ink!65,dashed,thick] (.6,.07) -- node[fill=ink!4,text=ink]{\(8\)} (5.8,.07);
+\foreach \p/\q/\lab/\co in {0.6/0.07/x/sea,3.2/1.33/z/sea,5.8/0.07/y/\c}{
+\node[circle,minimum size=6mm,inner sep=0pt,fill=\co,text=white] at (\p,\q) {\(\lab\)};}
+\end{scope}}
+\node[ink] at (3.2,-.81) {Same side};
+\node[ink] at (10.95,-.81) {Opposite sides};
+\end{tikzpicture}
+\end{center}
+
+\noindent\small
+For \(m=5\) each label gives the common-neighbour count for the two ends of its line.
+On the left \(z\) is isolated in \(G[A]\). On the right it is one of the
+vertices in \(A\) whose edge to \(y\) was removed.
+No possible intermediate vertex works on the right.
+\par\smallskip
+\noindent \textit{Verification.} The Lean files verify the theorem, the order bound and both families. OpenAI tools assisted with the proof, formalization and writing.
+\par\noindent{\footnotesize\ttfamily FanShort.two\_step\_fan\quad FanShort.order\_sharp\quad FanShort.Boundary.counts\_insufficient}
+
+\begin{thebibliography}{1}
+\bibitem{berge}
+C. Berge, Sur le couplage maximum d'un graphe, C. R. Acad. Sci.
+Paris 247 (1958) 258--259.
+
+\end{thebibliography}
+\end{document}
