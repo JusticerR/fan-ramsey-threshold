@@ -3,17 +3,23 @@
 **Jieming Xing (邢杰铭)**  
 School of Computer Engineering and Science, Shanghai University
 
-[Short proof](paper/short/fan-ramsey-short-en.pdf) · [中文短证](paper/short/fan-ramsey-short-zh.pdf) · [Partition theorem](paper/short/two-step-en.pdf) · [Lean proof](short-proof/README.md) · [Original preprint](paper/fan-ramsey-en.pdf) · [BibTeX](CITATION.bib) · [中文说明](README.zh-CN.md)
+[English preprint](paper/revised/fan-ramsey-en.pdf) · [中文论文](paper/revised/fan-ramsey-zh.pdf) · [LaTeX and reading guide](paper/revised/README.md) · [Lean proof](short-proof/README.md) · [BibTeX](CITATION.bib) · [中文说明](README.zh-CN.md)
 
 Let $F_k=K_1+kK_2$ be the fan formed by $k$ triangles meeting in a single vertex and otherwise vertex-disjoint. Containment means ordinary subgraph containment.
 
 **Theorem.** For all integers $4\le m\le n$,
 
 $$
-R(F_n,F_m)=4n+1\quad\Longleftrightarrow\quad n\ge\binom{m}{2}.
+R(F_m,F_n)=4n+1\quad\Longleftrightarrow\quad n\ge\binom{m}{2}.
 $$
 
 In particular, $R(F_4,F_6)=25$. For every $m\ge4$, the smallest nonnegative integer $b$ such that the equality holds for every $n\ge b$ is $\binom{m}{2}$.
+
+## Revised preprint · 26 December 2026
+
+The [paper](paper/revised/fan-ramsey-en.pdf) combines the threshold proof and the partition theorem. Theorem 1.1 states the sharp threshold. The proof in Sections 2–7 uses weighted matching estimates and, for $m=4$, compares two possible fan centres. Theorem 8.1 shows how to recover the unique partition of a dense fan-free graph under explicit degree conditions.
+
+The [reading guide](paper/revised/README.md) gives page numbers for both languages and links each result to its Lean declaration. The [earlier versions](paper/README.md) remain available.
 
 ## Background
 
@@ -43,7 +49,7 @@ The [first public record](https://github.com/JusticerR/fan-ramsey-threshold/comm
 
 ## Check the result
 
-For the shorter proof, follow the [verification instructions in `short-proof/`](short-proof/README.md). The commands below check the original formalization.
+For the revised paper, follow the [verification instructions in `short-proof/`](short-proof/README.md). The proof map there uses the numbering of the earlier short note. The commands below check the original formalization.
 
 The original Lean development contains a separate proof of the same theorem and a [specification in terms of finite simple graphs](lean/StandardFan.lean). The main statement quantifies over all finite vertex types and uses the least order forcing one of the two copies.
 
@@ -58,9 +64,9 @@ The script rebuilds all 181 project modules in an empty directory, checks the ax
 
 ## Cite this work
 
-Jieming Xing. *The sharp Ramsey goodness threshold for pairs of fans*. Shanghai University, 2026. [Preprint v1.1.0](https://github.com/JusticerR/fan-ramsey-threshold/releases/tag/v1.1.0).
+Jieming Xing. *The sharp Ramsey goodness threshold for pairs of fans*. Shanghai University, 2026. [Revised preprint, 26 December](https://github.com/JusticerR/fan-ramsey-threshold/blob/1e7cd609c2ac242ea20160a18ed0600e35cf603a/paper/revised/fan-ramsey-en.pdf).
 
-For the December 26 notes, use `Xing2026FanShort` or `Xing2026FanPartition` in the [BibTeX file](CITATION.bib) and include the commit you used.
+Use `Xing2026FanThresholdRevised` for the combined paper. The BibTeX file also retains separate entries for the [original preprint](paper/fan-ramsey-en.pdf), the two earlier notes and the original Lean formalization.
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff) · [Attribution and use](NOTICE.md)
 

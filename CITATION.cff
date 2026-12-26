@@ -6,11 +6,11 @@ authors:
   - family-names: Xing
     given-names: Jieming
     affiliation: "School of Computer Engineering and Science, Shanghai University"
-version: "1.1.0"
-date-released: 2026-12-21
+commit: "1e7cd609c2ac242ea20160a18ed0600e35cf603a"
+date-released: 2026-12-26
 repository-code: "https://github.com/JusticerR/fan-ramsey-threshold"
-url: "https://github.com/JusticerR/fan-ramsey-threshold/releases/tag/v1.1.0"
-abstract: "A combinatorial proof and a separate Lean 4 formalization of the sharp Ramsey goodness threshold for two fans, including the exact value R(F_4,F_6)=25."
+url: "https://github.com/JusticerR/fan-ramsey-threshold/tree/1e7cd609c2ac242ea20160a18ed0600e35cf603a/paper/revised"
+abstract: "The sharp Ramsey goodness threshold for two fans and a two-step criterion for recovering sparse partitions in dense fan-free graphs, with combinatorial proofs and a separate Lean 4 formalization."
 keywords:
   - Ramsey theory
   - graph theory
@@ -24,5 +24,6 @@ preferred-citation:
       affiliation: "School of Computer Engineering and Science, Shanghai University"
   title: "The sharp Ramsey goodness threshold for pairs of fans"
   year: 2026
-  version: "1.1.0"
-  url: "https://github.com/JusticerR/fan-ramsey-threshold/blob/v1.1.0/paper/fan-ramsey-en.pdf"
+  notes: "Revised preprint, 26 December 2026, Shanghai University"
+  commit: "1e7cd609c2ac242ea20160a18ed0600e35cf603a"
+  url: "https://github.com/JusticerR/fan-ramsey-threshold/blob/1e7cd609c2ac242ea20160a18ed0600e35cf603a/paper/revised/fan-ramsey-en.pdf"

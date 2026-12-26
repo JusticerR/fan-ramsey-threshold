@@ -1,5 +1,9 @@
 # Release history
 
+## 26 December 2026 · Revised preprint
+
+Published the [combined paper](paper/revised/README.md) in English and Chinese, with LaTeX sources and SHA-256 checksums. Sections 2–7 give the threshold proof and Section 8 gives the two-step partition criterion and the examples. The [recommended citation](CITATION.cff) points to this revision. Both Lean developments and all earlier manuscripts are unchanged.
+
 ## 26 December 2026 · Shorter proof and partition theorem
 
 Added the [shorter proof and companion note](paper/short/README.md) in English and Chinese, their LaTeX sources and two reproducible 35-vertex examples. The [independent Lean project](short-proof/README.md) proves the same sharp threshold, the least starting index, the 25-vertex case, the partition theorem and the counterexamples. The original preprint files and the original Lean project are unchanged.
